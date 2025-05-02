@@ -41,7 +41,9 @@ class URDF(URDFBasic):
         ros2_control.append(hardware)
         for joint in self.joints:
             if joint.type in ('prismatic', 'revolute'):
-                ros2_control.append(joint.get_command_urdf('position', 'position'))
+                control_urdf = joint.get_command_urdf('position', 'position')
+                if control_urdf:
+                    ros2_control.append(control_urdf)
         xacro = Element('xacro:macro', {'name': macro_name})
         xacro.append(ros2_control)
         robot = Element('robot', {'xmlns:xacro': 'http://wiki.ros.org/xacro'})

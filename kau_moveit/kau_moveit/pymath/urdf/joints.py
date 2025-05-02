@@ -54,42 +54,33 @@ class Joint(URDFBasic):
                 self.origin.to_urdf(),
                 Element('axis', xyz=f'{self.axis[0]:.5g} {self.axis[1]:.5g} {self.axis[2]:.5g}'),
             ]
-            + (
-                [
-                    Element(
-                        'limit',
-                        (
-                            dict(
-                                lower=f'{limit_source.boarders[0] * limit_coeff:.5g}',
-                                upper=f'{limit_source.boarders[1] * limit_coeff:.5g}',
-                            )
-                            if limit_source.boarders
-                            else {}
-                        ),
-                        effort=f'{(limit_source.max_load / limit_coeff):.5g}',
-                        velocity=f'{(limit_source.max_speed * limit_coeff):.5g}',
+            + [
+                Element(
+                    'limit',
+                    (
+                        dict(
+                            lower=f'{limit_source.boarders[0] * limit_coeff:.5g}',
+                            upper=f'{limit_source.boarders[1] * limit_coeff:.5g}',
+                        )
+                        if limit_source.boarders
+                        else {}
                     ),
-                ]
-                if limit_source.max_load and limit_source.max_speed
-                else []
-            )
+                    effort=f'{(limit_source.max_load or 0 / limit_coeff):.5g}',
+                    velocity=f'{(limit_source.max_speed or 0 * limit_coeff):.5g}',
+                ),
+            ]
         )
 
     def get_command_urdf(
         self,
         command_interface_name: Literal['position'] = 'position',
         state_interface_name: Literal['position'] = 'position',
-    ) -> Element:
+    ) -> Element | None:
         """Получить представление URDF для управления двигателем."""
         element = Element(self.TAG, {'name': self.name})
         if self.depends_on:
-            mimic = Element('param', {'name': 'mimic'})
-            mimic.text = self.depends_on[0].name
-            multiplier = Element('param', {'name': 'multiplier'})
-            multiplier.text = f'{self.depends_on[1]:.5g}'
-            element.append(mimic)
-            element.append(multiplier)
-        elif self.boarders:
+            return None
+        if self.boarders:
             command_interface = Element('command_interface', {'name': command_interface_name})
             min_boarder = Element('param', {'name': 'min'})
             min_boarder.text = f'{self.boarders[0]:.5g}'

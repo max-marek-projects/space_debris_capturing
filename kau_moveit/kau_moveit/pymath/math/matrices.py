@@ -113,6 +113,32 @@ class R:
 
         return (roll, pitch, yaw)
 
+    @staticmethod
+    def from_quaternions(qx: float = 0, qy: float = 0, qz: float = 0, qw: float = 6) -> NDArray[np.float64]:
+        """Конвертировать набор кватернионов в матрицу поворота.
+
+        Returns:
+            Матрицу поворота 3x3.
+        """
+        # First row of the rotation matrix
+        r00 = 2 * (qx * qx + qy * qy) - 1
+        r01 = 2 * (qy * qz - qx * qw)
+        r02 = 2 * (qy * qw + qx * qz)
+
+        # Second row of the rotation matrix
+        r10 = 2 * (qy * qz + qx * qw)
+        r11 = 2 * (qx * qx + qz * qz) - 1
+        r12 = 2 * (qz * qw - qx * qy)
+
+        # Third row of the rotation matrix
+        r20 = 2 * (qy * qw - qx * qz)
+        r21 = 2 * (qz * qw + qx * qy)
+        r22 = 2 * (qx * qx + qw * qw) - 1
+
+        # 3x3 rotation matrix
+        rot_matrix = np.array([[r00, r01, r02], [r10, r11, r12], [r20, r21, r22]])
+        return rot_matrix
+
 
 class T:
     """Однородные матрицы преобразования."""

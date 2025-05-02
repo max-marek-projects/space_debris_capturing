@@ -34,6 +34,18 @@ setup(
             'arm_loop_controller = scripts.arm_loop_controller:main',
         ],
     },
+    package_data={
+        'kau_moveit': ['py.typed'],
+        'kau_moveit.pymath': ['py.typed'],
+        'kau_moveit.KAU': ['py.typed'],
+        'kau_moveit.pymath.algorythms': ['py.typed'],
+        'kau_moveit.pymath.logging': ['py.typed'],
+        'kau_moveit.pymath.materials': ['py.typed'],
+        'kau_moveit.pymath.math': ['py.typed'],
+        'kau_moveit.pymath.pictures': ['py.typed'],
+        'kau_moveit.pymath.robotics': ['py.typed'],
+        'kau_moveit.pymath.urdf': ['py.typed'],
+    },
     install_requires=['setuptools', 'pandas'],
     zip_safe=True,
 )

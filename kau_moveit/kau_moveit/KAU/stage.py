@@ -73,17 +73,30 @@ class Stage:
         self.plane_angle = plane_angle
         self.angle: float = 0
         self.links = [
-            Link(
-                'stage_link',
-                bodies=self.bodies,
-            ),
+            Link('stage_plane'),
+            Link('stage_angle', angles=(0, pi / 2, 0)),
+            Link('stage_direction', angles=(0, -pi / 2, 0)),
+            Link('stage_link', bodies=self.bodies, lengths=(0, 0, -(StageData.L / 2 - StageData.L_NOZZLE))),
+            Link('stage_ee'),
         ]
         self.drives = [
+            Drive(name='stage_joint', type='fixed', child=self.links[0]),
             Drive(
-                name='stage_joint',
-                type='fixed',
-                child=self.links[0],
+                name='stage_plane_joint',
+                type='revolute',
+                parent=self.links[0],
+                child=self.links[1],
+                boarders=(-pi, pi),
             ),
+            Drive(
+                name='stage_angle_joint',
+                type='revolute',
+                parent=self.links[1],
+                child=self.links[2],
+                boarders=(-pi, pi),
+            ),
+            Drive(name='stage_direction_joint', type='fixed', parent=self.links[2], child=self.links[3]),
+            Drive(name='stage_ee_position', type='fixed', parent=self.links[3], child=self.links[4]),
         ]
 
     @property

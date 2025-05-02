@@ -322,16 +322,15 @@ class KAUSystem(LoggerHandler):
             f'{Paths.COORDS}/{Paths.POWER_FILENAME.format(i=i, steps=self.STEPS_AMOUNT)}'
             for i in range(self.manipulator.DoF)
         ]
-        if use_cached:
-            if all(os.path.exists(path) for path in [*inertia_paths, *load_paths, *power_paths]):
-                self.drives_inertia = []
-                self.drives_loads = []
-                self.drives_powers = []
-                for drive_number in range(self.manipulator.DoF):
-                    self.drives_inertia.append(MatrixUtils.from_file(inertia_paths[drive_number]))
-                    self.drives_loads.append(MatrixUtils.from_file(load_paths[drive_number]))
-                    self.drives_powers.append(MatrixUtils.from_file(power_paths[drive_number]))
-                self.logger.info('Найдены все необходимые сохранённые данные')
+        if use_cached and all(os.path.exists(path) for path in [*inertia_paths, *load_paths, *power_paths]):
+            self.drives_inertia = []
+            self.drives_loads = []
+            self.drives_powers = []
+            for drive_number in range(self.manipulator.DoF):
+                self.drives_inertia.append(MatrixUtils.from_file(inertia_paths[drive_number]))
+                self.drives_loads.append(MatrixUtils.from_file(load_paths[drive_number]))
+                self.drives_powers.append(MatrixUtils.from_file(power_paths[drive_number]))
+            self.logger.info('Найдены все необходимые сохранённые данные')
         else:
             self.drives_inertia = [
                 np.empty(shape=(len(self.stage_plane_angles), len(self.times))) for _ in range(self.manipulator.DoF)

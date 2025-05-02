@@ -38,7 +38,6 @@ class Manipulator(LoggerHandler):
         """
         super().__init__()
         self._drives = tuple([drive for drive in drives if not drive.depends_on])
-        self._urdf_drives = drives
         links_data: dict[Drive, Link] = {}
         for drive in drives:
             if drive.depends_on:
@@ -48,8 +47,11 @@ class Manipulator(LoggerHandler):
                 if drive.child:
                     links_data[drive] = drive.child
         self._links = tuple(links_data.values())
-        self._urdf_links = tuple([drive.child for drive in drives if drive.child])
         self._q: tuple[float, ...] = q_initial if q_initial is not None else tuple([0] * self._DoF)
+        ee_link = Link('ee_link')
+        ee_joint = Drive('ee_joint', parent=self.links[-1], child=ee_link, type='fixed')
+        self._urdf_drives = tuple([*drives] + [ee_joint])
+        self._urdf_links = tuple([drive.child for drive in drives if drive.child] + [ee_link])
         self._update()
 
     @property
