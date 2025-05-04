@@ -4,7 +4,10 @@ from dataclasses import dataclass
 from typing import final
 from xml.etree.ElementTree import Element
 
+from typing_extensions import Unpack
+
 from .basic import URDFBasic
+from .types import UrdfTypesParams
 
 
 @final
@@ -17,7 +20,7 @@ class Plugin(URDFBasic):
     name: str
     values: list[tuple[str, str]]
 
-    def _get_urdf_children(self, short: bool = False) -> list[Element]:
+    def _get_urdf_children(self, **kwargs: Unpack[UrdfTypesParams]) -> list[Element]:
         """Получить дочерние элементы для текущего планига."""
         children: list[Element] = []
         for name, text in self.values:
@@ -26,7 +29,7 @@ class Plugin(URDFBasic):
             children.append(child)
         return children
 
-    def _get_urdf_params(self, short: bool = False) -> dict[str, str]:
+    def _get_urdf_params(self, **kwargs: Unpack[UrdfTypesParams]) -> dict[str, str]:
         """Получить параметры тега plugin в urdf."""
         return {'name': self.name, 'filename': self.filename}
 
@@ -40,8 +43,10 @@ class Gazebo(URDFBasic):
 
     plugin: Plugin | list[Plugin]
 
-    def _get_urdf_children(self, short: bool = False) -> list[Element]:
+    def _get_urdf_children(self, **kwargs: Unpack[UrdfTypesParams]) -> list[Element]:
         """Получить дочерние элементы для текущего тега Gazebo."""
         return (
-            [self.plugin.to_urdf()] if isinstance(self.plugin, Plugin) else [plugin.to_urdf() for plugin in self.plugin]
+            [self.plugin.to_urdf(**kwargs)]
+            if isinstance(self.plugin, Plugin)
+            else [plugin.to_urdf(**kwargs) for plugin in self.plugin]
         )

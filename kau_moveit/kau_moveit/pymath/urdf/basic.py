@@ -6,6 +6,14 @@ from dataclasses import dataclass
 from typing import Iterator, final
 from xml.etree.ElementTree import Element, ElementTree
 
+import numpy as np
+from numpy.typing import NDArray
+from typing_extensions import Self, Unpack
+
+from kau_moveit.pymath.math.matrices import R, T
+
+from .types import UrdfTypesParams
+
 
 class URDFBasic(ABC):
     """Базовый функионал URDF."""
@@ -16,33 +24,41 @@ class URDFBasic(ABC):
         """Название тега."""
         ...
 
-    @property
-    def tree(self) -> ElementTree:
+    def _get_tag_name(self, **kwargs: Unpack[UrdfTypesParams]) -> str:
+        """Получить название тега по условиям."""
+        return self.TAG
+
+    def get_tree(self, **kwargs: Unpack[UrdfTypesParams]) -> ElementTree:
         """Получить дерево для URDF."""
-        tree = ElementTree(element=self.to_urdf())
+        tree = ElementTree(element=self.to_urdf(**kwargs))
         ET.indent(tree)
         return tree
 
-    def to_urdf(self, short: bool = False) -> Element:
+    def to_urdf(self, **kwargs: Unpack[UrdfTypesParams]) -> Element:
         """Получить urdf-представление элемента."""
-        element = Element(self.TAG, self._get_urdf_params(short))
-        for child in self._get_urdf_children(short):
-            element.append(child)
+        element = Element(self._get_tag_name(**kwargs), self._get_urdf_params(**kwargs))
+        text = self._get_urdf_text(**kwargs)
+        if text is not None:
+            element.text = text
+        element.extend(self._get_urdf_children(**kwargs))
         return element
 
-    def _get_urdf_params(self, short: bool = False) -> dict[str, str]:
+    def _get_urdf_params(self, **kwargs: Unpack[UrdfTypesParams]) -> dict[str, str]:
         """Получить параметря для URDF-файла."""
         return {}
 
-    def _get_urdf_children(self, short: bool = False) -> list[Element]:
+    def _get_urdf_children(self, **kwargs: Unpack[UrdfTypesParams]) -> list[Element]:
         """Получить дочерние элементы."""
         return []
 
+    def _get_urdf_text(self, **kwargs: Unpack[UrdfTypesParams]) -> str | None:
+        """Получить текст элемента."""
+        return None
 
-@final
+
 @dataclass
-class Origin(URDFBasic):
-    """Положение элемента."""
+class PositionBasic(URDFBasic):
+    """Базовый класс положения."""
 
     x: float = 0
     y: float = 0
@@ -51,24 +67,47 @@ class Origin(URDFBasic):
     pitch: float = 0
     yaw: float = 0
 
+    @property
+    def transformation_matrix(self) -> NDArray[np.float64]:
+        """Получить матрицу однородного преобразования."""
+        return T.transl(self.x, self.y, self.z) @ T.trotx(self.roll) @ T.troty(self.pitch) @ T.trotz(self.yaw)
+
+    @classmethod
+    def from_transformation_matrix(cls, matrix: NDArray[np.float64]) -> Self:
+        """Получить из однородной матрицы преобразований."""
+        return cls(matrix[0, 3], matrix[1, 3], matrix[2, 3], *R.to_rpy(matrix[:3, :3]))
+
+    def __add__(self, other: Self) -> Self:
+        """Сложить с другим положением."""
+        return self.__class__.from_transformation_matrix(self.transformation_matrix @ other.transformation_matrix)
+
+
+@final
+class Origin(PositionBasic):
+    """Положение элемента."""
+
     TAG = 'origin'
 
-    def _get_urdf_params(self, short: bool = False) -> dict[str, str]:
+    def _get_tag_name(self, **kwargs: Unpack[UrdfTypesParams]) -> str:
+        """Получить название тега."""
+        if kwargs.get('sdf'):
+            return 'pose'
+        return super()._get_tag_name(**kwargs)
+
+    def _get_urdf_params(self, **kwargs: Unpack[UrdfTypesParams]) -> dict[str, str]:
+        """Получить параметры для тега."""
+        if kwargs.get('sdf'):
+            return {}
         return {
             'xyz': f'{self.x:.5g} {self.y:.5g} {self.z:.5g}',
             'rpy': f'{self.roll:.5g} {self.pitch:.5g} {self.yaw:.5g}',
         }
 
-    def __add__(self, other: 'Origin') -> 'Origin':
-        """Сложить с другим положением."""
-        return Origin(
-            self.x + other.x,
-            self.y + other.y,
-            self.z + other.z,
-            self.roll + other.roll,
-            self.pitch + other.pitch,
-            self.yaw + other.yaw,
-        )
+    def _get_urdf_text(self, **kwargs: Unpack[UrdfTypesParams]) -> str | None:
+        """Получить текст тега."""
+        if kwargs.get('sdf'):
+            return f'{self.x:.5g} {self.y:.5g} {self.z:.5g} {self.roll:.5g} {self.pitch:.5g} {self.yaw:.5g}'
+        return super()._get_urdf_text(**kwargs)
 
     def __iter__(self) -> Iterator:
         """Проитерировать параметры положения."""

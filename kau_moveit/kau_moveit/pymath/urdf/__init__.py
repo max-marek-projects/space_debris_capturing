@@ -3,7 +3,7 @@
 from .gazebo import Gazebo, Plugin
 from .geometry import Box, Cylinder, Geometry, Mesh, Sphere
 from .links import Collision, Inertial, Link, Material, Origin, Visual
-from .urdf import URDF
+from .urdf import Model, Robot
 
 __all__ = (
     'Geometry',
@@ -16,7 +16,8 @@ __all__ = (
     'Inertial',
     'Origin',
     'Link',
-    'URDF',
+    'Robot',
+    'Model',
     'Material',
     'Gazebo',
     'Plugin',

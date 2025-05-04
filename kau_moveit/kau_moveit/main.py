@@ -12,15 +12,12 @@ from kau_moveit.pymath.logging import Levels
 if __name__ == '__main__':
 
     STEPS_AMOUNT = 100
-    USE_CACHED = False
+    USE_CACHED = True
     PLOT = False
 
     logging_config.LEVEL = Levels.INFO
 
-    system = KAUSystem(
-        nozzle_mesh_path='file://$(find kau_description)/urdf/meshes/nozzle.stl',
-        stage_mesh_path='file://$(find kau_description)/urdf/meshes/stage.stl',
-    )
+    system = KAUSystem(nozzle_mesh_path='file://$(find kau_description)/urdf/meshes/nozzle.stl')
     system.STEPS_AMOUNT = STEPS_AMOUNT
     system.STAGE_ANGLES_AMOUNT = STEPS_AMOUNT
     system.get_drives_coords(use_cached=USE_CACHED, plot=PLOT)
@@ -40,9 +37,11 @@ if __name__ == '__main__':
     system.get_drives_loads(use_cached=USE_CACHED, plot=PLOT)
     system.select_drives(use_cached=USE_CACHED, plot_gear_ratio=PLOT)
     with open('./robot.urdf', 'wb') as file:
-        system.urdf.tree.write(file)
+        system.urdf.get_tree().write(file)
+    with open('./stage.sdf', 'wb') as file:
+        system.stage.urdf.get_tree(sdf=True).write(file)
     with open('./robot_control.urdf', 'wb') as file:
-        system.urdf.get_urdf_control('kau_ros2_control').write(file)
+        system.manipulator.urdf.get_urdf_control('kau_ros2_control').write(file)
         sys.exit()
     max_speeds, max_accelerations = system.apply_corrections(
         [0.003623, 0.003623, 0.05, 0.01388, 0.01388],

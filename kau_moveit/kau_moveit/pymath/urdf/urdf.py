@@ -1,35 +1,37 @@
 """Главный тег urdf."""
 
 import xml.etree.ElementTree as ET
+from abc import ABC
 from dataclasses import dataclass, field
+from typing import final
 from xml.etree.ElementTree import Element, ElementTree
+
+from typing_extensions import Unpack
 
 from .basic import URDFBasic
 from .gazebo import Gazebo
 from .joints import Joint
 from .links import Link
 from .materials import Material
+from .types import UrdfTypesParams
 
 
 @dataclass
-class URDF(URDFBasic):
+class URDF(URDFBasic, ABC):
     """Главный тег URDF."""
 
     name: str
     links: list[Link] = field(default_factory=list)
     joints: list[Joint] = field(default_factory=list)
-    materials: list[Material] = field(default_factory=list)
     gazebo: list[Gazebo] = field(default_factory=list)
 
-    TAG = 'robot'
-
-    def _get_urdf_params(self, short: bool = False) -> dict[str, str]:
+    def _get_urdf_params(self, **kwargs: Unpack[UrdfTypesParams]) -> dict[str, str]:
         """Все параметры тега для URDF."""
         return {'name': self.name, 'xmlns:xacro': 'http://wiki.ros.org/xacro'}
 
-    def _get_urdf_children(self, short: bool = False) -> list[Element]:
+    def _get_urdf_children(self, **kwargs: Unpack[UrdfTypesParams]) -> list[Element]:
         """Все дочерние теги для текущего."""
-        return [element.to_urdf() for element in [*self.materials, *self.links, *self.joints, *self.gazebo]]
+        return [element.to_urdf(**kwargs) for element in [*self.links, *self.joints, *self.gazebo]]
 
     def get_urdf_control(self, macro_name: str) -> ElementTree:
         """Преобразовать в URDF для контроля двигателей."""
@@ -41,9 +43,7 @@ class URDF(URDFBasic):
         ros2_control.append(hardware)
         for joint in self.joints:
             if joint.type in ('prismatic', 'revolute'):
-                control_urdf = joint.get_command_urdf('position', 'position')
-                if control_urdf:
-                    ros2_control.append(control_urdf)
+                ros2_control.append(joint.get_command_urdf('position', 'position'))
         xacro = Element('xacro:macro', {'name': macro_name})
         xacro.append(ros2_control)
         robot = Element('robot', {'xmlns:xacro': 'http://wiki.ros.org/xacro'})
@@ -51,3 +51,30 @@ class URDF(URDFBasic):
         tree = ElementTree(element=robot)
         ET.indent(tree)
         return tree
+
+
+@final
+@dataclass
+class Robot(URDF):
+    """Класс для создания robot-а."""
+
+    TAG = 'robot'
+    materials: list[Material] = field(default_factory=list)
+
+    def _get_urdf_children(self, **kwargs: Unpack[UrdfTypesParams]) -> list[Element]:
+        """Все дочерние теги для текущего."""
+        return [element.to_urdf(**kwargs) for element in [*self.materials, *self.links, *self.joints, *self.gazebo]]
+
+
+@final
+class Model(URDF):
+    """Класс для создания model-и."""
+
+    TAG = 'model'
+
+    def to_urdf(self, **kwargs: Unpack[UrdfTypesParams]) -> Element:
+        """Преобразовать в URDF объект модели."""
+        kwargs['sdf'] = True
+        sdf = Element('sdf', version='1.6')
+        sdf.append(super().to_urdf(**kwargs))
+        return sdf

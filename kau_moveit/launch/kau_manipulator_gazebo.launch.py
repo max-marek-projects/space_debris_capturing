@@ -205,7 +205,7 @@ def generate_launch_description() -> LaunchDescription:
                 [
                     ' -r -v 4 ',
                     world_path,
-                    ' --physics-engine gz-physics-bullet-featherstone-plugin',  # поменяли на bullet из-за mimic
+                    # ' --physics-engine gz-physics-bullet-plugin',  # поменяли на bullet из-за mimic
                 ],
             ),
         ],

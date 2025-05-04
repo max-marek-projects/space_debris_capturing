@@ -50,10 +50,7 @@ class ArmController(Node):
         USE_CACHED = True
         PLOT = False
 
-        self.system = KAUSystem(
-            nozzle_mesh_path='package://kau_description/urdf/meshes/nozzle.stl',
-            stage_mesh_path='package://kau_description/urdf/meshes/stage.stl',
-        )
+        self.system = KAUSystem(nozzle_mesh_path='package://kau_description/urdf/meshes/nozzle.stl')
         self.system.STEPS_AMOUNT = STEPS_AMOUNT
         self.system.STAGE_ANGLES_AMOUNT = STEPS_AMOUNT
         self.system.get_drives_coords(use_cached=USE_CACHED, plot=PLOT)
@@ -71,8 +68,8 @@ class ArmController(Node):
         # формируем goal
         goal = FollowJointTrajectory.Goal()
         goal.trajectory.joint_names = [f'drive{i + 1}' for i in range(self.system.manipulator.DoF)] + [
-            'stage_plane_joint',
-            'stage_angle_joint',
+            'drive31',
+            'drive32',
         ]
 
         # заполняем все точки из drives_coords
@@ -82,8 +79,8 @@ class ArmController(Node):
             pt = JointTrajectoryPoint()
             # позиции всех суставов в этой точке
             pt.positions = [self.system.drives_coords[j][0, idx] for j in range(self.system.manipulator.DoF)] + [
-                self.system.stage_plane_angles[0],
-                self.system.stage_angles[0, idx],
+                self.system.drives_coords[2][0, idx] / 3 * 2,
+                self.system.drives_coords[2][0, idx] / 3,
             ]
             # суммарное время от старта
             t = idx * dt
@@ -117,7 +114,7 @@ class ArmController(Node):
         )
         desired_ee_frame: TransformStamped = self.tf_buffer.lookup_transform(
             'base_link',
-            'stage_ee',
+            'stage::stage_ee',
             rclpy.time.Time(),  # ваш базовый фрейм  # фрейм рабочего органа
         )
 

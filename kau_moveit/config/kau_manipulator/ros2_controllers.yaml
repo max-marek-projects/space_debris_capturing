@@ -17,10 +17,7 @@ controller_manager:
     # joints to the /joint_states ROS 2 topic
     joint_state_broadcaster:
       type: joint_state_broadcaster/JointStateBroadcaster
-    
-    stage_controller:
-      type: velocity_controllers/JointGroupVelocityController
- 
+
 # Define the parameters for each controller
 arm_controller:
   ros__parameters:
@@ -28,10 +25,10 @@ arm_controller:
       - drive1
       - drive2
       - drive3
+      - drive31
+      - drive32
       - drive4
       - drive5
-      - stage_plane_joint
-      - stage_angle_joint
  
     # The controller will expect position commands as input for each of these joints.
     command_interfaces:

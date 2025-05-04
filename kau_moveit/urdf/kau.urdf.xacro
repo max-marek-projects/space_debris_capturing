@@ -1,24 +1,24 @@
 <robot name="KAU" xmlns:xacro="http://wiki.ros.org/xacro">
-  <material name="yellow_translusent">
-    <color rgba="0.8 0.8 0 0.2" />
+  <material name="green">
+    <color rgba="0 0.8 0 1" />
+  </material>
+  <material name="red">
+    <color rgba="0.8 0 0 1" />
   </material>
   <material name="white">
     <color rgba="1 1 1 0.5" />
   </material>
-  <material name="red">
-    <color rgba="0.8 0 0 1" />
+  <material name="gray">
+    <color rgba="0.5 0.5 0.5 1" />
+  </material>
+  <material name="yellow_translusent">
+    <color rgba="0.8 0.8 0 0.2" />
   </material>
   <material name="blue">
     <color rgba="0 0 0.8 1" />
   </material>
   <material name="black">
     <color rgba="0 0 0 1" />
-  </material>
-  <material name="green">
-    <color rgba="0 0.8 0 1" />
-  </material>
-  <material name="gray">
-    <color rgba="0.5 0.5 0.5 1" />
   </material>
   <link name="base_link" />
   <link name="space_craft">
@@ -37,12 +37,6 @@
         <cylinder radius="1.5" length="11.5" />
       </geometry>
     </collision>
-  </link>
-  <link name="stage_position">
-    <inertial>
-      <mass value="0.001" />
-      <inertia ixx="0.001" ixy="0" ixz="0" iyy="0.001" iyz="0" izz="0.001" />
-    </inertial>
   </link>
   <link name="link1">
     <inertial>
@@ -118,9 +112,51 @@
     </visual>
     <collision>
       <geometry>
-        <cylinder radius="0.05" length="2.9" />
+        <box size="0.01 0.038268 2.9" />
       </geometry>
-      <origin xyz="0 0 -1.45" rpy="0 0 0" />
+      <origin xyz="0.045 0 -1.45" rpy="0 -0 0" />
+    </collision>
+    <collision>
+      <geometry>
+        <box size="0.01 0.038268 2.9" />
+      </geometry>
+      <origin xyz="0.03182 0.03182 -1.45" rpy="0 -0 0.7854" />
+    </collision>
+    <collision>
+      <geometry>
+        <box size="0.01 0.038268 2.9" />
+      </geometry>
+      <origin xyz="2.7555e-18 0.045 -1.45" rpy="0 -0 1.5708" />
+    </collision>
+    <collision>
+      <geometry>
+        <box size="0.01 0.038268 2.9" />
+      </geometry>
+      <origin xyz="-0.03182 0.03182 -1.45" rpy="0 -0 2.3562" />
+    </collision>
+    <collision>
+      <geometry>
+        <box size="0.01 0.038268 2.9" />
+      </geometry>
+      <origin xyz="-0.045 5.5109e-18 -1.45" rpy="0 -0 3.1416" />
+    </collision>
+    <collision>
+      <geometry>
+        <box size="0.01 0.038268 2.9" />
+      </geometry>
+      <origin xyz="-0.03182 -0.03182 -1.45" rpy="0 -0 -2.3562" />
+    </collision>
+    <collision>
+      <geometry>
+        <box size="0.01 0.038268 2.9" />
+      </geometry>
+      <origin xyz="-8.2664e-18 -0.045 -1.45" rpy="0 -0 -1.5708" />
+    </collision>
+    <collision>
+      <geometry>
+        <box size="0.01 0.038268 2.9" />
+      </geometry>
+      <origin xyz="0.03182 -0.03182 -1.45" rpy="0 -0 -0.7854" />
     </collision>
   </link>
   <link name="link31">
@@ -224,9 +260,51 @@
     </collision>
     <collision>
       <geometry>
-        <cylinder radius="0.05" length="3.3" />
+        <box size="0.01 0.038268 3.3" />
       </geometry>
-      <origin xyz="1.95 0 0" rpy="0 1.5708 0" />
+      <origin xyz="1.95 0 -0.045" rpy="-0 1.5708 0" />
+    </collision>
+    <collision>
+      <geometry>
+        <box size="0.01 0.038268 3.3" />
+      </geometry>
+      <origin xyz="1.95 0.03182 -0.03182" rpy="1.5708 0.7854 1.5708" />
+    </collision>
+    <collision>
+      <geometry>
+        <box size="0.01 0.038268 3.3" />
+      </geometry>
+      <origin xyz="1.95 0.045 -2.7555e-18" rpy="1.5708 6.1232e-17 1.5708" />
+    </collision>
+    <collision>
+      <geometry>
+        <box size="0.01 0.038268 3.3" />
+      </geometry>
+      <origin xyz="1.95 0.03182 0.03182" rpy="1.5708 -0.7854 1.5708" />
+    </collision>
+    <collision>
+      <geometry>
+        <box size="0.01 0.038268 3.3" />
+      </geometry>
+      <origin xyz="1.95 5.5109e-18 0.045" rpy="-3.1416 -1.5708 0" />
+    </collision>
+    <collision>
+      <geometry>
+        <box size="0.01 0.038268 3.3" />
+      </geometry>
+      <origin xyz="1.95 -0.03182 0.03182" rpy="-1.5708 -0.7854 -1.5708" />
+    </collision>
+    <collision>
+      <geometry>
+        <box size="0.01 0.038268 3.3" />
+      </geometry>
+      <origin xyz="1.95 -0.045 8.2664e-18" rpy="-1.5708 -1.837e-16 -1.5708" />
+    </collision>
+    <collision>
+      <geometry>
+        <box size="0.01 0.038268 3.3" />
+      </geometry>
+      <origin xyz="1.95 -0.03182 -0.03182" rpy="-1.5708 0.7854 -1.5708" />
     </collision>
   </link>
   <link name="ee_link">
@@ -235,75 +313,6 @@
       <inertia ixx="0.001" ixy="0" ixz="0" iyy="0.001" iyz="0" izz="0.001" />
     </inertial>
   </link>
-  <link name="stage_plane">
-    <inertial>
-      <mass value="0.001" />
-      <inertia ixx="0.001" ixy="0" ixz="0" iyy="0.001" iyz="0" izz="0.001" />
-    </inertial>
-  </link>
-  <link name="stage_angle">
-    <inertial>
-      <mass value="0.001" />
-      <inertia ixx="0.001" ixy="0" ixz="0" iyy="0.001" iyz="0" izz="0.001" />
-    </inertial>
-  </link>
-  <link name="stage_direction">
-    <inertial>
-      <mass value="0.001" />
-      <inertia ixx="0.001" ixy="0" ixz="0" iyy="0.001" iyz="0" izz="0.001" />
-    </inertial>
-  </link>
-  <link name="stage_link">
-    <inertial>
-      <mass value="9000" />
-      <inertia ixx="1.0774e+05" ixy="0" ixz="0" iyy="1.0774e+05" iyz="0" izz="8555.6" />
-    </inertial>
-    <visual>
-      <geometry>
-        <cylinder radius="1.95" length="11.5" />
-      </geometry>
-      <material name="yellow_translusent" />
-    </visual>
-    <visual>
-      <geometry>
-        <mesh filename="file://$(find kau_description)/urdf/meshes/stage.stl" scale="0.001 0.001 0.001" />
-      </geometry>
-      <material name="white" />
-      <origin xyz="0 0 0.545" rpy="0 1.5708 0" />
-    </visual>
-    <visual>
-      <geometry>
-        <mesh filename="file://$(find kau_description)/urdf/meshes/nozzle.stl" scale="0.001 0.001 0.001" />
-      </geometry>
-      <material name="white" />
-      <origin xyz="0 0 -5.75" rpy="0 0 0" />
-    </visual>
-    <collision>
-      <geometry>
-        <mesh filename="file://$(find kau_description)/urdf/meshes/stage.stl" scale="0.001 0.001 0.001" />
-      </geometry>
-      <origin xyz="0 0 0.545" rpy="0 1.5708 0" />
-    </collision>
-    <collision>
-      <geometry>
-        <mesh filename="file://$(find kau_description)/urdf/meshes/nozzle.stl" scale="0.001 0.001 0.001" />
-      </geometry>
-      <origin xyz="0 0 -5.75" rpy="0 0 0" />
-    </collision>
-  </link>
-  <link name="stage_ee">
-    <inertial>
-      <mass value="0.001" />
-      <inertia ixx="0.001" ixy="0" ixz="0" iyy="0.001" iyz="0" izz="0.001" />
-    </inertial>
-  </link>
-  <joint name="stage_position_joint" type="fixed">
-    <parent link="base_link" />
-    <child link="stage_position" />
-    <origin xyz="0 0 0" rpy="-0 1.5708 0" />
-    <axis xyz="0 0 1" />
-    <limit lower="0" upper="0" effort="0" velocity="0" />
-  </joint>
   <joint name="free_floating_kau_joint" type="fixed">
     <parent link="base_link" />
     <child link="space_craft" />
@@ -333,7 +342,6 @@
     <limit lower="0" upper="8.7" effort="1000.1" velocity="3.071" />
   </joint>
   <joint name="drive31" type="prismatic">
-    <mimic joint="drive3" multiplier="0.33333" offset="0" />
     <parent link="link2" />
     <child link="link31" />
     <origin xyz="4.2 0 0" rpy="1.5708 6.1232e-17 1.5708" />
@@ -341,7 +349,6 @@
     <limit lower="0" upper="2.9" effort="1000.1" velocity="3.071" />
   </joint>
   <joint name="drive32" type="prismatic">
-    <mimic joint="drive3" multiplier="0.66667" offset="0" />
     <parent link="link2" />
     <child link="link32" />
     <origin xyz="4.2 0 0" rpy="1.5708 6.1232e-17 1.5708" />
@@ -366,41 +373,6 @@
     <parent link="link5" />
     <child link="ee_link" />
     <origin xyz="3.6 0 0" rpy="1.5708 6.1232e-17 1.5708" />
-    <axis xyz="0 0 1" />
-    <limit lower="0" upper="0" effort="0" velocity="0" />
-  </joint>
-  <joint name="stage_joint" type="fixed">
-    <parent link="stage_position" />
-    <child link="stage_plane" />
-    <origin xyz="0 0 25.6" rpy="0 -0 0" />
-    <axis xyz="0 0 1" />
-    <limit lower="0" upper="0" effort="0" velocity="0" />
-  </joint>
-  <joint name="stage_plane_joint" type="revolute">
-    <parent link="stage_plane" />
-    <child link="stage_angle" />
-    <origin xyz="0 0 0" rpy="0 -0 0" />
-    <axis xyz="0 0 1" />
-    <limit lower="-3.1416" upper="3.1416" effort="1e4" velocity="0" />
-  </joint>
-  <joint name="stage_angle_joint" type="revolute">
-    <parent link="stage_angle" />
-    <child link="stage_direction" />
-    <origin xyz="0 0 0" rpy="-0 1.5708 0" />
-    <axis xyz="0 0 1" />
-    <limit lower="-3.1416" upper="3.1416" effort="1e4" velocity="0.3" />
-  </joint>
-  <joint name="stage_direction_joint" type="fixed">
-    <parent link="stage_direction" />
-    <child link="stage_link" />
-    <origin xyz="0 0 0" rpy="-0 -1.5708 0" />
-    <axis xyz="0 0 1" />
-    <limit lower="0" upper="0" effort="0" velocity="0" />
-  </joint>
-  <joint name="stage_ee_position" type="fixed">
-    <parent link="stage_link" />
-    <child link="stage_ee" />
-    <origin xyz="0 0 -3.05" rpy="0 -0 0" />
     <axis xyz="0 0 1" />
     <limit lower="0" upper="0" effort="0" velocity="0" />
   </joint>

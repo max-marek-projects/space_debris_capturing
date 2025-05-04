@@ -19,12 +19,10 @@
       name="gz::sim::systems::SceneBroadcaster">
     </plugin>
 
-    <physics name="default_physics" type="ode">
-      <max_step_size>0.001</max_step_size>
-      <real_time_factor>1.0</real_time_factor>
-      <real_time_update_rate>1000</real_time_update_rate>
-      <!-- Дополнительно: <contact><ode><min_depth>0.001</min_depth></ode></contact> -->
-    </physics>
+    <plugin
+      filename="gz-sim-sensors-system"
+      name="gz::sim::systems::Sensors">
+    </plugin>
  
     <!-- To add realistic gravity, do: 0.0 0.0 -9.8, otherwise do 0.0 0.0 0.0 -->
     <gravity>0.0 0.0 0.0</gravity>
@@ -33,6 +31,14 @@
     <scene>
       <shadows>false</shadows>
     </scene>
+
+    <include>
+      <uri>model://stage</uri>
+      <name>stage</name>
+      <static>false</static>
+      <pose>25.6 0 0 -1.14659 1.5708 3.14159</pose>
+      <velocity>0 0 0 0.21 0 0</velocity>
+    </include>
      
   </world>
 </sdf>

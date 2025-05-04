@@ -4,9 +4,10 @@ from dataclasses import dataclass, field
 from typing import Any, final
 from xml.etree.ElementTree import Element
 
-from typing_extensions import Literal
+from typing_extensions import Literal, Unpack
 
 from .basic import Origin, URDFBasic
+from .types import UrdfTypesParams
 
 
 @final
@@ -27,59 +28,69 @@ class Joint(URDFBasic):
 
     TAG = 'joint'
 
-    def _get_urdf_params(self, short: bool = False) -> dict[str, Any]:
+    def _get_urdf_params(self, **kwargs: Unpack[UrdfTypesParams]) -> dict[str, Any]:
         """Параметры URDF."""
         return {'name': self.name, 'type': self.type}
 
-    def _get_urdf_children(self, short: bool = False) -> list[Element]:
+    def _get_urdf_children(self, **kwargs: Unpack[UrdfTypesParams]) -> list[Element]:
         """Дочерние элементы URDF."""
+        parent = Element('parent')
+        child = Element('child')
+        if kwargs.get('sdf'):
+            parent.text = self.parent
+            child.text = self.child
+        else:
+            parent.set('link', self.parent)
+            child.set('link', self.child)
         if self.depends_on:
             limit_source = self.depends_on[0]
             limit_coeff = self.depends_on[1]
-            children: list[Element] = [
-                Element(
-                    'mimic',
-                    {'joint': self.depends_on[0].name, 'multiplier': f'{self.depends_on[1]:.5g}', 'offset': '0'},
-                ),
-            ]
+            # children: list[Element] = [
+            #     Element(
+            #         'mimic',
+            #         {'joint': self.depends_on[0].name, 'multiplier': f'{self.depends_on[1]:.5g}', 'offset': '0'},
+            #     ),
+            # ]
         else:
             limit_source = self
             limit_coeff = 1
-            children = []
+        children: list[Element] = []
         return (
             children
             + [
-                Element('parent', link=self.parent),
-                Element('child', link=self.child),
-                self.origin.to_urdf(),
-                Element('axis', xyz=f'{self.axis[0]:.5g} {self.axis[1]:.5g} {self.axis[2]:.5g}'),
+                parent,
+                child,
+                self.origin.to_urdf(**kwargs),
             ]
-            + [
-                Element(
-                    'limit',
-                    (
-                        dict(
-                            lower=f'{limit_source.boarders[0] * limit_coeff:.5g}',
-                            upper=f'{limit_source.boarders[1] * limit_coeff:.5g}',
-                        )
-                        if limit_source.boarders
-                        else {}
+            + (
+                [
+                    Element('axis', xyz=f'{self.axis[0]:.5g} {self.axis[1]:.5g} {self.axis[2]:.5g}'),
+                    Element(
+                        'limit',
+                        (
+                            dict(
+                                lower=f'{limit_source.boarders[0] * limit_coeff:.5g}',
+                                upper=f'{limit_source.boarders[1] * limit_coeff:.5g}',
+                            )
+                            if limit_source.boarders
+                            else {}
+                        ),
+                        effort=f'{(limit_source.max_load or 0 / limit_coeff):.5g}',
+                        velocity=f'{(limit_source.max_speed or 0 * limit_coeff):.5g}',
                     ),
-                    effort=f'{(limit_source.max_load or 0 / limit_coeff):.5g}',
-                    velocity=f'{(limit_source.max_speed or 0 * limit_coeff):.5g}',
-                ),
-            ]
+                ]
+                if not self.type == 'fixed'
+                else []
+            )
         )
 
     def get_command_urdf(
         self,
         command_interface_name: Literal['position'] = 'position',
         state_interface_name: Literal['position'] = 'position',
-    ) -> Element | None:
+    ) -> Element:
         """Получить представление URDF для управления двигателем."""
         element = Element(self.TAG, {'name': self.name})
-        if self.depends_on:
-            return None
         if self.boarders:
             command_interface = Element('command_interface', {'name': command_interface_name})
             min_boarder = Element('param', {'name': 'min'})

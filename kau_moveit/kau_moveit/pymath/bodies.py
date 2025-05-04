@@ -1,9 +1,9 @@
 """Моделирование твёрдых тел."""
 
 from copy import deepcopy
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from functools import reduce
-from math import pi
+from math import cos, pi, sin
 from operator import add
 from typing import Any, Sequence, final
 from warnings import warn
@@ -12,10 +12,11 @@ import numpy as np
 from numpy.typing import NDArray
 from typing_extensions import Self
 
+from .config import SECTORS_AMOUNT
 from .math import get_tensor
 from .math.matrices import R
 from .math.utils import ensure_zeros
-from .urdf import Collision
+from .urdf import Box, Collision
 from .urdf import Cylinder as URDFCylinder
 from .urdf import Geometry, Inertial
 from .urdf import Link as URDFLink
@@ -28,9 +29,9 @@ from .urdf import Visual
 class Body:
     """Модель твёрдого тела."""
 
-    visual: Visual | None = None
+    visual: list[Visual] = field(default_factory=lambda: [])
     inertial: Inertial | None = None
-    collision: Collision | None = None
+    collision: list[Collision] = field(default_factory=lambda: [])
 
     def __post_init__(self) -> None:
         """Инициализировать обработчик тела."""
@@ -123,8 +124,11 @@ class Body:
     @property
     def position(self) -> NDArray[np.float64]:
         """Положение центра масс тела."""
-        if self.visual and self.visual.origin:
-            return np.array([[self.visual.origin.x, self.visual.origin.y, self.visual.origin.z]]).transpose()
+        if self.visual:
+            if len(self.visual) == 1 and self.visual[0].origin:
+                return np.array(
+                    [[self.visual[0].origin.x, self.visual[0].origin.y, self.visual[0].origin.z]],
+                ).transpose()
         return np.array([[0, 0, 0]]).transpose()
 
     @position.setter
@@ -136,12 +140,16 @@ class Body:
             raise Exception(f'Получено неверное значение: {value}, {value.shape}')
         if not self.visual:
             raise NotImplementedError('Визуальная составляющая не задана')
-        if self.visual.origin:
-            self.visual.origin.x, self.visual.origin.y, self.visual.origin.z = value
+        if not len(self.visual) == 1:
+            raise Exception('Не задана единственная визуальная составляющая, чтобы определить позицию')
+        if self.visual[0].origin:
+            self.visual[0].origin.x, self.visual[0].origin.y, self.visual[0].origin.z = value
         else:
-            self.visual.origin = Origin(*value)
+            self.visual[0].origin = Origin(*value)
         if self.collision:
-            self.collision.origin = self.visual.origin
+            if not len(self.collision) == 1:
+                raise Exception('Не задана единственная коллизионная составляющая, чтобы определить позицию')
+            self.collision[0].origin = self.visual[0].origin
         self._update_inertia()
 
     @property
@@ -149,9 +157,11 @@ class Body:
         """Получить представление тела в URDF."""
         return URDFLink(
             'body',
-            visuals=[self.visual] if self.visual else [],
+            visuals=self.visual if isinstance(self.visual, list) else [self.visual] if self.visual else [],
             inertial=self.inertial,
-            collisions=[self.collision] if self.collision else [],
+            collisions=(
+                self.collision if isinstance(self.collision, list) else [self.collision] if self.collision else []
+            ),
         )
 
 
@@ -168,13 +178,18 @@ class Point(Body):
         origin: Origin | None = None,
         material: Material | None = None,
         add_collision: bool = True,
+        name: str | None = None,
     ) -> None:
         """Инициализировать материальную точку."""
         geometry = Geometry(sphere=URDFSphere(radius=self.RADIUS))
         super().__init__(
-            Visual(geometry=geometry, material=material, origin=origin),
+            [Visual(name=f'{name}_visual' if name else None, geometry=geometry, material=material, origin=origin)],
             Inertial(mass=mass, inertia=np.zeros([3, 3]), origin=origin),
-            Collision(geometry=geometry, origin=origin) if add_collision else None,
+            (
+                [Collision(name=f'{name}_collision' if name else None, geometry=geometry, origin=origin)]
+                if add_collision
+                else []
+            ),
         )
 
     def _update_inertia(self) -> None:
@@ -193,6 +208,7 @@ class Cylinder(Body):
         origin: Origin | None = None,
         material: Material | None = None,
         add_collision: bool = True,
+        name: str | None = None,
     ) -> None:
         """Инициализировать класс твёрдого тела.
 
@@ -206,11 +222,14 @@ class Cylinder(Body):
         self.cylinder = URDFCylinder(radius=radius, length=length)
         self.geometry = Geometry(cylinder=self.cylinder)
         super().__init__(
-            Visual(geometry=self.geometry, material=material, origin=origin),
+            [Visual(name=f'{name}_visual' if name else None, geometry=self.geometry, material=material, origin=origin)],
             Inertial(mass=mass, inertia=np.zeros([3, 3]), origin=origin),
-            Collision(geometry=self.geometry, origin=origin) if add_collision else None,
+            (
+                [Collision(name=f'{name}_collision' if name else None, geometry=self.geometry, origin=origin)]
+                if add_collision
+                else []
+            ),
         )
-        self._update_inertia()
 
     def _update_inertia(self) -> None:
         """Обновить данные об инерции."""
@@ -218,7 +237,9 @@ class Cylinder(Body):
             return
         Jx = self.mass * (self.cylinder.radius**2 / 4 + self.cylinder.length**2 / 12)
         Jz = self.mass * self.cylinder.radius**2 / 4
-        x, y, z, roll, pitch, yaw = (*self.visual.origin,) if self.visual and self.visual.origin else (0, 0, 0, 0, 0, 0)
+        x, y, z, roll, pitch, yaw = (
+            (*self.visual[0].origin,) if self.visual and self.visual[0].origin else (0, 0, 0, 0, 0, 0)
+        )
         rotation_matrix = R.rotz(yaw) @ R.roty(pitch) @ R.rotx(roll)
         inertias = (
             ensure_zeros(rotation_matrix @ np.diag((Jx, Jx, Jz)) @ rotation_matrix.transpose())
@@ -241,9 +262,10 @@ class Cylinder(Body):
         self.cylinder.length = value
         self.geometry.cylinder = self.cylinder
         if self.visual:
-            self.visual.geometry = self.geometry
+            self.visual[0].geometry = self.geometry
         if self.collision:
-            self.collision.geometry = self.geometry
+            self.collision[0].geometry = self.geometry
+        self._update_inertia()
 
     @property
     def radius(self) -> float:
@@ -260,9 +282,10 @@ class Cylinder(Body):
         self.cylinder.radius = value
         self.geometry.cylinder = self.cylinder
         if self.visual:
-            self.visual.geometry = self.geometry
+            self.visual[0].geometry = self.geometry
         if self.collision:
-            self.collision.geometry = self.geometry
+            self.collision[0].geometry = self.geometry
+        self._update_inertia()
 
     @property
     def volume(self) -> float:
@@ -287,6 +310,7 @@ class HollowCylinder(Body):
         origin: Origin | None = None,
         material: Material | None = None,
         add_collision: bool = True,
+        name: str | None = None,
     ) -> None:
         """Инициализировать класс твёрдого тела.
 
@@ -300,11 +324,36 @@ class HollowCylinder(Body):
         self.cylinder = URDFCylinder(radius=outer_radius, length=length)
         self.geometry = Geometry(cylinder=self.cylinder)
         self._inner_radius = inner_radius
+        self.add_collision = add_collision
+        self.name = name
         super().__init__(
-            Visual(geometry=self.geometry, material=material, origin=origin),
+            [Visual(name=f'{name}_visual' if name else None, geometry=self.geometry, material=material, origin=origin)],
             Inertial(mass=mass, inertia=np.zeros([3, 3]), origin=origin),
-            Collision(geometry=self.geometry, origin=origin) if add_collision else None,
+            [],
         )
+        self.set_collision()
+
+    def set_collision(self) -> None:
+        """Задать коллизионную составляющую."""
+        if self.add_collision:
+            sector = 2 * pi / SECTORS_AMOUNT
+            sector_width = 2 * self.cylinder.radius * sin(sector / 2)
+            middle_radius = (self.cylinder.radius + self.inner_radius) / 2
+            self.collision = [
+                Collision(
+                    name=f'{self.name}_collision{i}' if self.name else None,
+                    geometry=Geometry(
+                        box=Box(
+                            length=sector_width,  # ось x
+                            width=self.cylinder.length,  # ось y
+                            height=self.cylinder.radius - self.inner_radius,  # ось z
+                        ),
+                    ),
+                    origin=(self.visual[0].origin if self.visual[0].origin else Origin())
+                    + Origin(x=middle_radius * cos(sector * i), y=middle_radius * sin(sector * i), yaw=sector * i),
+                )
+                for i in range(SECTORS_AMOUNT)
+            ]
 
     def _update_inertia(self) -> None:
         """Обновить данные об инерции."""
@@ -312,7 +361,9 @@ class HollowCylinder(Body):
             return
         Jx = self.mass * ((self.cylinder.radius**2 + self._inner_radius**2) / 4 + self.cylinder.length**2 / 12)
         Jz = self.mass * (self.cylinder.radius**2 + self._inner_radius**2) / 4
-        x, y, z, roll, pitch, yaw = (*self.visual.origin,) if self.visual and self.visual.origin else (0, 0, 0, 0, 0, 0)
+        x, y, z, roll, pitch, yaw = (
+            (*self.visual[0].origin,) if self.visual and self.visual[0].origin else (0, 0, 0, 0, 0, 0)
+        )
         rotation_matrix = R.rotz(yaw) @ R.roty(pitch) @ R.rotx(roll)
         inertia = (
             ensure_zeros(rotation_matrix @ np.diag((Jx, Jx, Jz)) @ rotation_matrix.transpose())
@@ -335,9 +386,11 @@ class HollowCylinder(Body):
         self.cylinder.length = value
         self.geometry.cylinder = self.cylinder
         if self.collision:
-            self.collision.geometry = self.geometry
+            self.collision[0].geometry = self.geometry
         if self.visual:
-            self.visual.geometry = self.geometry
+            self.visual[0].geometry = self.geometry
+        self.set_collision()
+        self._update_inertia()
 
     @property
     def outer_radius(self) -> float:
@@ -354,9 +407,11 @@ class HollowCylinder(Body):
         self.cylinder.radius = value
         self.geometry.cylinder = self.cylinder
         if self.collision:
-            self.collision.geometry = self.geometry
+            self.collision[0].geometry = self.geometry
         if self.visual:
-            self.visual.geometry = self.geometry
+            self.visual[0].geometry = self.geometry
+        self.set_collision()
+        self._update_inertia()
 
     @property
     def inner_radius(self) -> float:
@@ -367,6 +422,8 @@ class HollowCylinder(Body):
     def inner_radius(self, value: float) -> None:
         """Задать значение для радиуса."""
         self._inner_radius = value
+        self.set_collision()
+        self._update_inertia()
 
     @property
     def volume(self) -> float:
@@ -395,9 +452,9 @@ class ComplexBody:
         self.collision: list[Collision] = []
         for body in self.bodies:
             if body.collision:
-                self.collision.append(body.collision)
+                self.collision.extend(body.collision)
             if body.visual:
-                self.visual.append(body.visual)
+                self.visual.extend(body.visual)
 
     @property
     def mass(self) -> float:

@@ -16,7 +16,7 @@ from numpy.typing import NDArray
 from ... import config
 from ...math.matrices import R, T
 from ...math.utils import ensure_zeros
-from ...urdf import URDF
+from ...urdf import Robot
 from ...utils import LoggerHandler
 from ..drive import Drive
 from .links import Link
@@ -89,17 +89,22 @@ class Manipulator(LoggerHandler):
         self._update()
 
     @property
-    def urdf(self) -> URDF:
+    def urdf(self) -> Robot:
         """Модель для генерации файла URDF манипулятора."""
-        return URDF(
+        base_link = Link('base_link')
+        self._urdf_drives[0].parent = base_link
+        return Robot(
             name=self.__class__.__name__,
-            materials=[
-                body.visual.material
-                for link in self._urdf_links
-                for body in link.bodies
-                if body.visual and body.visual.material
-            ],
-            links=[link.urdf for link in self._urdf_links],
+            materials=list(
+                {
+                    visual.material
+                    for link in self._urdf_links
+                    for body in link.bodies
+                    for visual in body.visual
+                    if visual.material
+                },
+            ),
+            links=[base_link.urdf] + [link.urdf for link in self._urdf_links],
             joints=[drive.urdf for drive in self._urdf_drives],
         )
 

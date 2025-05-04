@@ -1,6 +1,6 @@
 """Моделирование ступени."""
 
-from math import atan, pi, sqrt
+from math import atan, cos, pi, sin, sqrt
 from typing import Any, Callable, Iterable, Optional, Sequence
 
 import numpy as np
@@ -11,11 +11,11 @@ from mpl_toolkits.mplot3d.art3d import Line3D  # type: ignore[import-untyped]
 from mpl_toolkits.mplot3d.axes3d import Axes3D  # type: ignore[import-untyped]
 from numpy.typing import NDArray
 
-from kau_moveit.pymath.bodies import Body, Cylinder
+from kau_moveit.pymath.bodies import Body, Cylinder, HollowCylinder
 from kau_moveit.pymath.math.matrices import T
-from kau_moveit.pymath.robotics import Drive
+from kau_moveit.pymath.robotics.drive import Drive
 from kau_moveit.pymath.robotics.manipulator.links import Link
-from kau_moveit.pymath.urdf import URDF, Collision, Geometry, Mesh, Origin, Visual
+from kau_moveit.pymath.urdf import Box, Collision, Geometry, Model, Origin, Visual
 
 from .config import Materials, StageData
 
@@ -28,7 +28,6 @@ class Stage:
     def __init__(
         self,
         nozzle_mesh_path: str,
-        stage_mesh_path: str,
         position: NDArray[np.float64],
         plane_angle: float = pi / 2,
     ) -> None:
@@ -38,6 +37,69 @@ class Stage:
             position: положение ступени.
             plane_angle: угол наклона плоскости вращения ступени.
         """
+        sector = 2 * pi / StageData.NOZZLE_SECTORS_AMOUNT
+        sector_width = 2 * StageData.R_NOZZLE * sin(sector / 2)
+        middle_radius = (StageData.R_NOZZLE + StageData.R_NOZZLE_MIN) / 2 + 0.01
+        nozzle_angle = atan(
+            (StageData.R_NOZZLE - StageData.R_NOZZLE_MIN) / (StageData.L_NOZZLE - StageData.COMBUSTION_CHANBER_LENGTH),
+        )
+        nozzle = Body(  # обрамление для моделирования столкновений и сопло
+            visual=[
+                Visual(
+                    name=f'nozzle_visual{i}',
+                    geometry=Geometry(
+                        box=Box(
+                            length=sector_width,  # ось x
+                            width=sqrt(
+                                (StageData.L_NOZZLE - StageData.COMBUSTION_CHANBER_LENGTH) ** 2
+                                + (StageData.R_NOZZLE - StageData.R_NOZZLE_MIN) ** 2,
+                            ),  # ось y
+                            height=0.02,  # ось z
+                        ),
+                    ),
+                    origin=Origin(
+                        0,
+                        0,
+                        -StageData.L / 2 + (StageData.L_NOZZLE - StageData.COMBUSTION_CHANBER_LENGTH) / 2,
+                    )
+                    + Origin(
+                        x=middle_radius * cos(sector * i),
+                        y=middle_radius * sin(sector * i),
+                        yaw=sector * i,
+                    )
+                    + Origin(pitch=-nozzle_angle),
+                    material=Materials.WHITE_TRANSLUSENT,
+                )
+                for i in range(StageData.NOZZLE_SECTORS_AMOUNT)
+            ],
+            collision=[
+                Collision(
+                    name=f'nozzle_collision{i}',
+                    geometry=Geometry(
+                        box=Box(
+                            length=sector_width,  # ось x
+                            width=sqrt(
+                                (StageData.L_NOZZLE - StageData.COMBUSTION_CHANBER_LENGTH) ** 2
+                                + (StageData.R_NOZZLE - StageData.R_NOZZLE_MIN) ** 2,
+                            ),  # ось y
+                            height=0.02,  # ось z
+                        ),
+                    ),
+                    origin=Origin(
+                        0,
+                        0,
+                        -StageData.L / 2 + (StageData.L_NOZZLE - StageData.COMBUSTION_CHANBER_LENGTH) / 2,
+                    )
+                    + Origin(
+                        x=middle_radius * cos(sector * i),
+                        y=middle_radius * sin(sector * i),
+                        yaw=sector * i,
+                    )
+                    + Origin(pitch=-nozzle_angle),
+                )
+                for i in range(StageData.NOZZLE_SECTORS_AMOUNT)
+            ],
+        )
         self.bodies = [
             Cylinder(  # внешний outline, задающий инерцию
                 StageData.MASS,
@@ -45,58 +107,28 @@ class Stage:
                 StageData.R,
                 material=Materials.YELLOW_TRANSLUSENT,
                 add_collision=False,
+                name='stage_outline',
             ),
-            Body(  # обрамление для моделирования столкновений
-                visual=Visual(
-                    geometry=Geometry(mesh=Mesh(filename=stage_mesh_path, scale=(0.001, 0.001, 0.001))),
-                    origin=Origin(0, 0, (StageData.L - StageData.L_CYLINDER) / 2, pitch=pi / 2),
-                    material=Materials.WHITE_TRANSLUSENT,
-                ),
-                collision=Collision(
-                    geometry=Geometry(mesh=Mesh(filename=stage_mesh_path, scale=(0.001, 0.001, 0.001))),
-                    origin=Origin(0, 0, (StageData.L - StageData.L_CYLINDER) / 2, pitch=pi / 2),
-                ),
+            HollowCylinder(
+                0,
+                StageData.L_CYLINDER,
+                StageData.R,
+                StageData.R - 0.1,
+                origin=Origin(0, 0, (StageData.L - StageData.L_CYLINDER) / 2),
+                material=Materials.WHITE_TRANSLUSENT,
+                name='stage_boarders',
             ),
-            Body(  # сопло для моделирования столкновений
-                visual=Visual(
-                    geometry=Geometry(mesh=Mesh(filename=nozzle_mesh_path, scale=(0.001, 0.001, 0.001))),
-                    origin=Origin(0, 0, -StageData.L / 2),
-                    material=Materials.WHITE_TRANSLUSENT,
-                ),
-                collision=Collision(
-                    geometry=Geometry(mesh=Mesh(filename=nozzle_mesh_path, scale=(0.001, 0.001, 0.001))),
-                    origin=Origin(0, 0, -StageData.L / 2),
-                ),
-            ),
+            nozzle,
         ]
         self.position = position
         self.plane_angle = plane_angle
         self.angle: float = 0
         self.links = [
-            Link('stage_plane'),
-            Link('stage_angle', angles=(0, pi / 2, 0)),
-            Link('stage_direction', angles=(0, -pi / 2, 0)),
             Link('stage_link', bodies=self.bodies, lengths=(0, 0, -(StageData.L / 2 - StageData.L_NOZZLE))),
             Link('stage_ee'),
         ]
         self.drives = [
-            Drive(name='stage_joint', type='fixed', child=self.links[0]),
-            Drive(
-                name='stage_plane_joint',
-                type='revolute',
-                parent=self.links[0],
-                child=self.links[1],
-                boarders=(-pi, pi),
-            ),
-            Drive(
-                name='stage_angle_joint',
-                type='revolute',
-                parent=self.links[1],
-                child=self.links[2],
-                boarders=(-pi, pi),
-            ),
-            Drive(name='stage_direction_joint', type='fixed', parent=self.links[2], child=self.links[3]),
-            Drive(name='stage_ee_position', type='fixed', parent=self.links[3], child=self.links[4]),
+            Drive(name='stage_ee_position', type='fixed', parent=self.links[0], child=self.links[1]),
         ]
 
     @property
@@ -235,16 +267,10 @@ class Stage:
         return fig, ax, anim
 
     @property
-    def urdf(self) -> URDF:
+    def urdf(self) -> Model:
         """Получить представление ступени в urdf."""
-        return URDF(
-            'Stage',
-            materials=[
-                body.visual.material
-                for link in self.links
-                for body in link.bodies
-                if body.visual and body.visual.material
-            ],
+        return Model(
+            'stage',
             links=[link.urdf for link in self.links],
             joints=[drive.urdf for drive in self.drives],
         )

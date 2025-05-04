@@ -6,10 +6,12 @@ from xml.etree.ElementTree import Element
 
 import numpy as np
 from numpy.typing import NDArray
+from typing_extensions import Unpack
 
 from .basic import Origin, URDFBasic
 from .geometry import Geometry
 from .materials import Material
+from .types import UrdfTypesParams
 
 
 @final
@@ -24,16 +26,18 @@ class Visual(URDFBasic):
 
     TAG = 'visual'
 
-    def _get_urdf_params(self, short: bool = False) -> dict[str, str]:
+    def _get_urdf_params(self, **kwargs: Unpack[UrdfTypesParams]) -> dict[str, str]:
         """Параматры для urdf."""
         return {'name': self.name} if self.name else {}
 
-    def _get_urdf_children(self, short: bool = False) -> list[Element]:
+    def _get_urdf_children(self, **kwargs: Unpack[UrdfTypesParams]) -> list[Element]:
         """Получить список дочерних элементов."""
-        return [
-            self.geometry.to_urdf(),
-            *([item.to_urdf(short) for item, short in ((self.material, True), (self.origin, False)) if item]),
-        ]
+        children: list[Element] = [self.geometry.to_urdf(**kwargs)]
+        for item, short in ((self.material, True), (self.origin, False)):
+            if item:
+                kwargs['short'] = short
+                children.append(item.to_urdf(**kwargs))
+        return children
 
 
 @final
@@ -47,7 +51,23 @@ class Inertial(URDFBasic):
 
     TAG = 'inertial'
 
-    def _get_urdf_children(self, short: bool = False) -> list[Element]:
+    def _get_urdf_children(self, **kwargs: Unpack[UrdfTypesParams]) -> list[Element]:
+        if kwargs.get('sdf'):
+            mass = Element('mass')
+            mass.text = f'{self.mass:.5g}'
+            inertia = Element('inertia')
+            for name, indices in [
+                ('ixx', [0, 0]),
+                ('ixy', [0, 1]),
+                ('ixz', [0, 2]),
+                ('iyy', [1, 1]),
+                ('iyz', [1, 2]),
+                ('izz', [2, 2]),
+            ]:
+                element = Element(name)
+                element.text = f'{self.inertia[*indices]:.5g}'
+                inertia.append(element)
+            return [mass, inertia]
         return [
             Element('mass', value=f'{self.mass:.5g}'),
             Element(
@@ -59,7 +79,7 @@ class Inertial(URDFBasic):
                 iyz=f'{self.inertia[1, 2]:.5g}',
                 izz=f'{self.inertia[2, 2]:.5g}',
             ),
-            *([item.to_urdf() for item in (self.origin,) if item]),
+            *([item.to_urdf(**kwargs) for item in (self.origin,) if item]),
         ]
 
 
@@ -74,11 +94,11 @@ class Collision(URDFBasic):
 
     TAG = 'collision'
 
-    def _get_urdf_children(self, short: bool = False) -> list[Element]:
+    def _get_urdf_children(self, **kwargs: Unpack[UrdfTypesParams]) -> list[Element]:
         """Дочерние элементы."""
-        return [self.geometry.to_urdf(), *([item.to_urdf() for item in (self.origin,) if item])]
+        return [self.geometry.to_urdf(**kwargs), *([item.to_urdf(**kwargs) for item in (self.origin,) if item])]
 
-    def _get_urdf_params(self, short: bool = False) -> dict[str, str]:
+    def _get_urdf_params(self, **kwargs: Unpack[UrdfTypesParams]) -> dict[str, str]:
         """Параметры тега."""
         return {'name': self.name} if self.name else {}
 
@@ -96,14 +116,14 @@ class Link(URDFBasic):
 
     TAG = 'link'
 
-    def _get_urdf_params(self, short: bool = False) -> dict[str, str]:
+    def _get_urdf_params(self, **kwargs: Unpack[UrdfTypesParams]) -> dict[str, str]:
         """Параметры для urdf."""
         return {'name': self.name}
 
-    def _get_urdf_children(self, short: bool = False) -> list[Element]:
+    def _get_urdf_children(self, **kwargs: Unpack[UrdfTypesParams]) -> list[Element]:
         """Дочерние элементы URDF."""
         return [
-            element.to_urdf()
+            element.to_urdf(**kwargs)
             for element in [
                 *([] if self.is_abstract else [self.inertial if self.inertial else Inertial()]),
                 *self.visuals,

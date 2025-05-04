@@ -19,6 +19,10 @@ class StageData:
     # Ширины
     R = 1.95
     R_NOZZLE = 0.95
+    R_NOZZLE_MIN = 0.075
+    COMBUSTION_CHANBER_LENGTH = 0.15
+
+    NOZZLE_SECTORS_AMOUNT = 8
 
     # Скорости
     SPEED = 0.21

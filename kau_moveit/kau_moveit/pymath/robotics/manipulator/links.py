@@ -7,7 +7,6 @@ from numpy.typing import NDArray
 
 from ...bodies import Body, ComplexBody
 from ...math.matrices import R
-from ...urdf import Inertial
 from ...urdf import Link as URDFLink
 from ...urdf import Origin
 
@@ -49,8 +48,8 @@ class Link(ComplexBody):
         """Получить URDF-представление звена."""
         return URDFLink(
             name=self.name,
-            inertial=Inertial(mass=self.mass, inertia=self.inertia_tensor) if self.bodies else None,
-            collisions=[body.collision for body in self.bodies if body.collision],
-            visuals=[body.visual for body in self.bodies if body.visual],
+            inertial=self.inertial if self.bodies else None,
+            collisions=[collision for body in self.bodies if body.collision for collision in body.collision],
+            visuals=[visual for body in self.bodies if body.visual for visual in body.visual],
             is_abstract=self.is_abstract,
         )

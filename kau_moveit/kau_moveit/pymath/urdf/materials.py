@@ -4,7 +4,10 @@ from dataclasses import dataclass
 from typing import final
 from xml.etree.ElementTree import Element
 
+from typing_extensions import Unpack
+
 from .basic import URDFBasic
+from .types import UrdfTypesParams
 
 
 @final
@@ -17,13 +20,21 @@ class Material(URDFBasic):
     name: str
     color: tuple[float, float, float, float]
 
-    def _get_urdf_params(self, short: bool = False) -> dict[str, str]:
+    def _get_urdf_params(self, **kwargs: Unpack[UrdfTypesParams]) -> dict[str, str]:
         """Параматры для urdf."""
+        if kwargs.get('sdf'):
+            return {}
         return {'name': self.name} if self.name else {}
 
-    def _get_urdf_children(self, short: bool = False) -> list[Element]:
+    def _get_urdf_children(self, **kwargs: Unpack[UrdfTypesParams]) -> list[Element]:
         """Получить список дочерних элементов."""
-        if short:
+        if kwargs.get('sdf'):
+            ambient = Element('ambient')
+            ambient.text = ' '.join(f'{number:.5g}' for number in self.color)
+            diffuse = Element('diffuse')
+            diffuse.text = ' '.join(f'{number:.5g}' for number in self.color)
+            return [ambient, diffuse]
+        if kwargs.get('short'):
             return []
         return [Element('color', rgba=' '.join(f'{number:.5g}' for number in self.color))]
 

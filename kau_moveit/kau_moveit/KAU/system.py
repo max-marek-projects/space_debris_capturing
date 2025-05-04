@@ -15,7 +15,7 @@ from kau_moveit.pymath.math.transfer_functions import Integrator, TransferFuncti
 from kau_moveit.pymath.math.utils import ensure_zeros
 from kau_moveit.pymath.robotics import Drive, KUBOMotor, Motor
 from kau_moveit.pymath.robotics.manipulator import Link
-from kau_moveit.pymath.urdf import URDF, Gazebo, Origin, Plugin
+from kau_moveit.pymath.urdf import Gazebo, Origin, Plugin, Robot
 from kau_moveit.pymath.utils import LoggerHandler
 
 from .config import Colors, LinksData, Paths, SpaceCraftData, StageData, Times
@@ -62,15 +62,13 @@ class KAUSystem(LoggerHandler):
     STEPS_AMOUNT = 100
     STAGE_ANGLES_AMOUNT = 100
 
-    def __init__(self, nozzle_mesh_path: str, stage_mesh_path: str) -> None:
+    def __init__(self, nozzle_mesh_path: str) -> None:
         """Инициализация системы космический аппарат-манипулятор-ступень."""
         super().__init__()
         self.nozzle_mesh_path = nozzle_mesh_path
-        self.stage_mesh_path = stage_mesh_path
         self.manipulator = KAUManipulator()
         self.stage = Stage(
             nozzle_mesh_path,
-            stage_mesh_path,
             np.array([[16.8 + StageData.L - StageData.L_NOZZLE], [0], [0]]),
         )
 
@@ -728,7 +726,7 @@ class KAUSystem(LoggerHandler):
         return max_speeds, max_accelerations
 
     @property
-    def urdf(self) -> URDF:
+    def urdf(self) -> Robot:
         """Получить представление системы в URDF."""
         world = Link(
             'base_link',
@@ -755,55 +753,26 @@ class KAUSystem(LoggerHandler):
             parent=world,
             child=space_craft,
         )
-        L1_MAX = sum(LinksData.L[0]) + LinksData.LB * 3 + LinksData.LD * 2
-        L2_MAX = LinksData.LD / 2 + LinksData.L[1]
-        S = L1_MAX + L2_MAX + StageData.L / 2 - StageData.L_NOZZLE
-
-        stage_position = Link(
-            'stage_position',
-            lengths=(0, 0, S + SpaceCraftData.LENGTH / 2),
-        )
-        stage_position_joint = Drive(
-            'stage_position_joint',
-            type='fixed',
-            parent=world,
-            child=stage_position,
-        )
-        # base = Link(
-        #     'base',
-        #     lengths=(0, 0, 0),
-        #     angles=(0, 0, 0),
-        # )
-        # default_orientation = Drive(
-        #     'default_orientation',
-        #     parent=world,
-        #     child=base,
-        #     type='fixed',
-        # )
         self.manipulator.drives[0].parent = space_craft
-        self.stage.drives[0].parent = stage_position
-        return URDF(
+        return Robot(
             'KAU',
             materials=list(
                 {
-                    body.visual.material
+                    visual.material
                     for link in [space_craft, *self.manipulator.links, *self.stage.links]
                     for body in link.bodies
-                    if body.visual and body.visual.material
+                    for visual in body.visual
+                    if visual.material
                 },
             ),
             links=[
                 world.urdf,
                 space_craft.urdf,
-                stage_position.urdf,
                 *[link.urdf for link in self.manipulator._urdf_links],
-                *[link.urdf for link in self.stage.links],
             ],
             joints=[
-                stage_position_joint.urdf,
                 free_floating_spacecraft.urdf,
                 *[drive.urdf for drive in self.manipulator._urdf_drives],
-                *[drive.urdf for drive in self.stage.drives],
             ],
             gazebo=[
                 Gazebo(
@@ -818,7 +787,7 @@ class KAUSystem(LoggerHandler):
                             name='ignition::gazebo::systems::JointPositionController',
                             values=[
                                 ('joint_name', drive.name)
-                                for drive in [*self.manipulator.drives, *self.stage.drives]
+                                for drive in [*self.manipulator.drives]
                                 if not drive.depends_on
                             ],
                         ),

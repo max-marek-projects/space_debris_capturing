@@ -1,0 +1,298 @@
+<sdf version="1.6">
+  <model name="stage" xmlns:xacro="http://wiki.ros.org/xacro">
+    <link name="stage_link">
+      <inertial>
+        <mass>9000</mass>
+        <inertia>
+          <ixx>1.0774e+05</ixx>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyy>1.0774e+05</iyy>
+          <iyz>0</iyz>
+          <izz>8555.6</izz>
+        </inertia>
+      </inertial>
+      <visual name="stage_outline_visual">
+        <geometry>
+          <cylinder>
+            <length>11.5</length>
+            <radius>1.95</radius>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.8 0.8 0 0.2</ambient>
+          <diffuse>0.8 0.8 0 0.2</diffuse>
+        </material>
+      </visual>
+      <visual name="stage_boarders_visual">
+        <geometry>
+          <cylinder>
+            <length>10.41</length>
+            <radius>1.95</radius>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>1 1 1 0.5</ambient>
+          <diffuse>1 1 1 0.5</diffuse>
+        </material>
+        <pose>0 0 0.545 0 0 0</pose>
+      </visual>
+      <visual name="nozzle_visual0">
+        <geometry>
+          <box>
+            <size>0.02 0.7271 2.6959</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>1 1 1 0.5</ambient>
+          <diffuse>1 1 1 0.5</diffuse>
+        </material>
+        <pose>0.5225 0 -4.475 0 -0.33055 0</pose>
+      </visual>
+      <visual name="nozzle_visual1">
+        <geometry>
+          <box>
+            <size>0.02 0.7271 2.6959</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>1 1 1 0.5</ambient>
+          <diffuse>1 1 1 0.5</diffuse>
+        </material>
+        <pose>0.36946 0.36946 -4.475 0 -0.33055 0.7854</pose>
+      </visual>
+      <visual name="nozzle_visual2">
+        <geometry>
+          <box>
+            <size>0.02 0.7271 2.6959</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>1 1 1 0.5</ambient>
+          <diffuse>1 1 1 0.5</diffuse>
+        </material>
+        <pose>3.1994e-17 0.5225 -4.475 0 -0.33055 1.5708</pose>
+      </visual>
+      <visual name="nozzle_visual3">
+        <geometry>
+          <box>
+            <size>0.02 0.7271 2.6959</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>1 1 1 0.5</ambient>
+          <diffuse>1 1 1 0.5</diffuse>
+        </material>
+        <pose>-0.36946 0.36946 -4.475 0 -0.33055 2.3562</pose>
+      </visual>
+      <visual name="nozzle_visual4">
+        <geometry>
+          <box>
+            <size>0.02 0.7271 2.6959</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>1 1 1 0.5</ambient>
+          <diffuse>1 1 1 0.5</diffuse>
+        </material>
+        <pose>-0.5225 6.3988e-17 -4.475 0 -0.33055 3.1416</pose>
+      </visual>
+      <visual name="nozzle_visual5">
+        <geometry>
+          <box>
+            <size>0.02 0.7271 2.6959</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>1 1 1 0.5</ambient>
+          <diffuse>1 1 1 0.5</diffuse>
+        </material>
+        <pose>-0.36946 -0.36946 -4.475 0 -0.33055 -2.3562</pose>
+      </visual>
+      <visual name="nozzle_visual6">
+        <geometry>
+          <box>
+            <size>0.02 0.7271 2.6959</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>1 1 1 0.5</ambient>
+          <diffuse>1 1 1 0.5</diffuse>
+        </material>
+        <pose>-9.5982e-17 -0.5225 -4.475 0 -0.33055 -1.5708</pose>
+      </visual>
+      <visual name="nozzle_visual7">
+        <geometry>
+          <box>
+            <size>0.02 0.7271 2.6959</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>1 1 1 0.5</ambient>
+          <diffuse>1 1 1 0.5</diffuse>
+        </material>
+        <pose>0.36946 -0.36946 -4.475 0 -0.33055 -0.7854</pose>
+      </visual>
+      <collision name="stage_boarders_collision0">
+        <geometry>
+          <box>
+            <size>0.1 1.4925 10.41</size>
+          </box>
+        </geometry>
+        <pose>1.9 0 0.545 0 -0 0</pose>
+      </collision>
+      <collision name="stage_boarders_collision1">
+        <geometry>
+          <box>
+            <size>0.1 1.4925 10.41</size>
+          </box>
+        </geometry>
+        <pose>1.3435 1.3435 0.545 0 -0 0.7854</pose>
+      </collision>
+      <collision name="stage_boarders_collision2">
+        <geometry>
+          <box>
+            <size>0.1 1.4925 10.41</size>
+          </box>
+        </geometry>
+        <pose>1.1634e-16 1.9 0.545 0 -0 1.5708</pose>
+      </collision>
+      <collision name="stage_boarders_collision3">
+        <geometry>
+          <box>
+            <size>0.1 1.4925 10.41</size>
+          </box>
+        </geometry>
+        <pose>-1.3435 1.3435 0.545 0 -0 2.3562</pose>
+      </collision>
+      <collision name="stage_boarders_collision4">
+        <geometry>
+          <box>
+            <size>0.1 1.4925 10.41</size>
+          </box>
+        </geometry>
+        <pose>-1.9 2.3268e-16 0.545 0 -0 3.1416</pose>
+      </collision>
+      <collision name="stage_boarders_collision5">
+        <geometry>
+          <box>
+            <size>0.1 1.4925 10.41</size>
+          </box>
+        </geometry>
+        <pose>-1.3435 -1.3435 0.545 0 -0 -2.3562</pose>
+      </collision>
+      <collision name="stage_boarders_collision6">
+        <geometry>
+          <box>
+            <size>0.1 1.4925 10.41</size>
+          </box>
+        </geometry>
+        <pose>-3.4902e-16 -1.9 0.545 0 -0 -1.5708</pose>
+      </collision>
+      <collision name="stage_boarders_collision7">
+        <geometry>
+          <box>
+            <size>0.1 1.4925 10.41</size>
+          </box>
+        </geometry>
+        <pose>1.3435 -1.3435 0.545 0 -0 -0.7854</pose>
+      </collision>
+      <collision name="nozzle_collision0">
+        <geometry>
+          <box>
+            <size>0.02 0.7271 2.6959</size>
+          </box>
+        </geometry>
+        <pose>0.5225 0 -4.475 0 -0.33055 0</pose>
+      </collision>
+      <collision name="nozzle_collision1">
+        <geometry>
+          <box>
+            <size>0.02 0.7271 2.6959</size>
+          </box>
+        </geometry>
+        <pose>0.36946 0.36946 -4.475 0 -0.33055 0.7854</pose>
+      </collision>
+      <collision name="nozzle_collision2">
+        <geometry>
+          <box>
+            <size>0.02 0.7271 2.6959</size>
+          </box>
+        </geometry>
+        <pose>3.1994e-17 0.5225 -4.475 0 -0.33055 1.5708</pose>
+      </collision>
+      <collision name="nozzle_collision3">
+        <geometry>
+          <box>
+            <size>0.02 0.7271 2.6959</size>
+          </box>
+        </geometry>
+        <pose>-0.36946 0.36946 -4.475 0 -0.33055 2.3562</pose>
+      </collision>
+      <collision name="nozzle_collision4">
+        <geometry>
+          <box>
+            <size>0.02 0.7271 2.6959</size>
+          </box>
+        </geometry>
+        <pose>-0.5225 6.3988e-17 -4.475 0 -0.33055 3.1416</pose>
+      </collision>
+      <collision name="nozzle_collision5">
+        <geometry>
+          <box>
+            <size>0.02 0.7271 2.6959</size>
+          </box>
+        </geometry>
+        <pose>-0.36946 -0.36946 -4.475 0 -0.33055 -2.3562</pose>
+      </collision>
+      <collision name="nozzle_collision6">
+        <geometry>
+          <box>
+            <size>0.02 0.7271 2.6959</size>
+          </box>
+        </geometry>
+        <pose>-9.5982e-17 -0.5225 -4.475 0 -0.33055 -1.5708</pose>
+      </collision>
+      <collision name="nozzle_collision7">
+        <geometry>
+          <box>
+            <size>0.02 0.7271 2.6959</size>
+          </box>
+        </geometry>
+        <pose>0.36946 -0.36946 -4.475 0 -0.33055 -0.7854</pose>
+      </collision>
+    </link>
+    <link name="stage_ee">
+      <inertial>
+        <mass>0.001</mass>
+        <inertia>
+          <ixx>0.001</ixx>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyy>0.001</iyy>
+          <iyz>0</iyz>
+          <izz>0.001</izz>
+        </inertia>
+      </inertial>
+    </link>
+    <joint name="stage_ee_position" type="fixed">
+      <parent>stage_link</parent>
+      <child>stage_ee</child>
+      <pose>0 0 -3.05 0 -0 0</pose>
+    </joint>
+    <plugin filename="libgz_ros2_control-system.so" name="gz_ros2_control::GazeboSystem">
+      <ros>
+        <namespace>/stage</namespace>
+      </ros>
+      <joints>
+        <joint name="stage_ee_position"/>
+      </joints>
+    </plugin>
+    <plugin filename="libgz_ros_p3d.so" name="gz::sim::systems::P3DPublisher">
+      <frame>stage_ee</frame>
+      <world_frame>world</world_frame>
+      <topic>/stage/pose</topic>
+      <update_rate>30</update_rate>
+    </plugin>
+  </model>
+</sdf>

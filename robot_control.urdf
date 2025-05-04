@@ -25,6 +25,20 @@
         </command_interface>
         <state_interface name="position" />
       </joint>
+      <joint name="drive31">
+        <command_interface name="position">
+          <param name="min">0</param>
+          <param name="max">0</param>
+        </command_interface>
+        <state_interface name="position" />
+      </joint>
+      <joint name="drive32">
+        <command_interface name="position">
+          <param name="min">0</param>
+          <param name="max">0</param>
+        </command_interface>
+        <state_interface name="position" />
+      </joint>
       <joint name="drive4">
         <command_interface name="position">
           <param name="min">-3.1416</param>
@@ -33,20 +47,6 @@
         <state_interface name="position" />
       </joint>
       <joint name="drive5">
-        <command_interface name="position">
-          <param name="min">-3.1416</param>
-          <param name="max">3.1416</param>
-        </command_interface>
-        <state_interface name="position" />
-      </joint>
-      <joint name="stage_plane_joint">
-        <command_interface name="position">
-          <param name="min">-3.1416</param>
-          <param name="max">3.1416</param>
-        </command_interface>
-        <state_interface name="position" />
-      </joint>
-      <joint name="stage_angle_joint">
         <command_interface name="position">
           <param name="min">-3.1416</param>
           <param name="max">3.1416</param>
