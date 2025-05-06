@@ -28,14 +28,14 @@
       <joint name="drive31">
         <command_interface name="position">
           <param name="min">0</param>
-          <param name="max">0</param>
+          <param name="max">2.9</param>
         </command_interface>
         <state_interface name="position" />
       </joint>
       <joint name="drive32">
         <command_interface name="position">
           <param name="min">0</param>
-          <param name="max">0</param>
+          <param name="max">5.8</param>
         </command_interface>
         <state_interface name="position" />
       </joint>

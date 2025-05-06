@@ -1,6 +1,6 @@
 <?xml version="1.0" ?>
  
-<sdf version="1.6">
+<sdf version="1.10">
   <world name="default">
     <!-- Plugin for simulating physics -->
     <plugin
@@ -23,7 +23,7 @@
       filename="gz-sim-sensors-system"
       name="gz::sim::systems::Sensors">
     </plugin>
- 
+
     <!-- To add realistic gravity, do: 0.0 0.0 -9.8, otherwise do 0.0 0.0 0.0 -->
     <gravity>0.0 0.0 0.0</gravity>
      
@@ -37,7 +37,15 @@
       <name>stage</name>
       <static>false</static>
       <pose>25.6 0 0 -1.14659 1.5708 3.14159</pose>
-      <velocity>0 0 0 0.21 0 0</velocity>
+      <plugin filename="gz-sim-velocity-control-system" name="gz::sim::systems::VelocityControl">
+        <initial_linear>0 0 0</initial_linear> <!-- x, y, z [м/с] -->
+        <initial_angular>-0.21 0 0</initial_angular> <!-- roll, pitch, yaw [рад/с] -->
+      </plugin>
+      <plugin filename="gz-sim-pose-publisher-system"
+          name="gz::sim::systems::PosePublisher">
+        <publish_link_pose>false</publish_link_pose>
+        <publish_nested_model_pose>true</publish_nested_model_pose>
+      </plugin>
     </include>
      
   </world>

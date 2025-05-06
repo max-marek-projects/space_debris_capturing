@@ -8,6 +8,8 @@ from matplotlib import pyplot as plt
 from mpl_toolkits.mplot3d.axes3d import Axes3D  # type: ignore[import-untyped]
 from numpy.typing import NDArray
 
+from .utils import ensure_zeros
+
 
 class MatrixUtils:
     """Функции для матриц."""
@@ -76,21 +78,21 @@ class R:
         """Получить матрицу поворота вокруг оси x."""
         ct = cos(theta)
         st = sin(theta)
-        return np.array([[1, 0, 0], [0, ct, -st], [0, st, ct]], dtype=np.float64)
+        return ensure_zeros(np.array([[1, 0, 0], [0, ct, -st], [0, st, ct]], dtype=np.float64))
 
     @staticmethod
     def roty(theta: float) -> NDArray[np.float64]:
         """Получить матрицу поворота вокруг оси x."""
         ct = cos(theta)
         st = sin(theta)
-        return np.array([[ct, 0, st], [0, 1, 0], [-st, 0, ct]], dtype=np.float64)
+        return ensure_zeros(np.array([[ct, 0, st], [0, 1, 0], [-st, 0, ct]], dtype=np.float64))
 
     @staticmethod
     def rotz(theta: float) -> NDArray[np.float64]:
         """Получить матрицу поворота вокруг оси x."""
         ct = cos(theta)
         st = sin(theta)
-        return np.array([[ct, -st, 0], [st, ct, 0], [0, 0, 1]], dtype=np.float64)
+        return ensure_zeros(np.array([[ct, -st, 0], [st, ct, 0], [0, 0, 1]], dtype=np.float64))
 
     @staticmethod
     def to_rpy(rotational: NDArray[np.float64]) -> tuple[float, float, float]:
@@ -121,23 +123,23 @@ class R:
             Матрицу поворота 3x3.
         """
         # First row of the rotation matrix
-        r00 = 2 * (qx * qx + qy * qy) - 1
-        r01 = 2 * (qy * qz - qx * qw)
-        r02 = 2 * (qy * qw + qx * qz)
+        r00 = 1 - 2 * (qy**2 + qz**2)
+        r01 = 2 * (qx * qy - qz * qw)
+        r02 = 2 * (qx * qz + qy * qw)
 
         # Second row of the rotation matrix
-        r10 = 2 * (qy * qz + qx * qw)
-        r11 = 2 * (qx * qx + qz * qz) - 1
-        r12 = 2 * (qz * qw - qx * qy)
+        r10 = 2 * (qx * qy + qz * qw)
+        r11 = 1 - 2 * (qx**2 + qz**2)
+        r12 = 2 * (qy * qz - qx * qw)
 
         # Third row of the rotation matrix
-        r20 = 2 * (qy * qw - qx * qz)
-        r21 = 2 * (qz * qw + qx * qy)
-        r22 = 2 * (qx * qx + qw * qw) - 1
+        r20 = 2 * (qx * qz - qy * qw)
+        r21 = 2 * (qy * qz + qx * qw)
+        r22 = 1 - 2 * (qx**2 + qy**2)
 
         # 3x3 rotation matrix
         rot_matrix = np.array([[r00, r01, r02], [r10, r11, r12], [r20, r21, r22]])
-        return rot_matrix
+        return ensure_zeros(rot_matrix)
 
 
 class T:
@@ -153,9 +155,16 @@ class T:
         return T
 
     @staticmethod
-    def from_rotational(rotational: NDArray[np.float64]) -> NDArray[np.float64]:
+    def from_rotational(
+        rotational: NDArray[np.float64],
+        x: float = 0,
+        y: float = 0,
+        z: float = 0,
+    ) -> NDArray[np.float64]:
         """ПОлучить матрицу однородного преобразования из матрицы поворота."""
         T = np.identity(4, dtype=rotational.dtype)
+        for i, value in zip(range(3), (x, y, z)):
+            T[i, 3] = value
         T[:3, :3] = rotational
         return T
 
@@ -173,3 +182,8 @@ class T:
     def trotz(cls, theta: float) -> NDArray[np.float64]:
         """Матрица однородного преобразования с поворотом вопрук оси z."""
         return cls.from_rotational(R.rotz(theta))
+
+    @classmethod
+    def to_rpy(cls, matrix: NDArray[np.float64]) -> tuple[float, float, float, float, float, float]:
+        """Преобразовать матрицу к виду xyz rpy."""
+        return (*R.to_rpy(matrix[:3, :3]), *matrix[:3, 3])

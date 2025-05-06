@@ -12,3 +12,16 @@
   ros_type_name: "sensor_msgs/msg/JointState"
   gz_type_name: "gz.msgs.Model"
   direction: GZ_TO_ROS
+
+- ros_topic_name: "/world/default/dynamic_pose/info"  # Топик в ROS2
+  gz_topic_name: "/world/default/dynamic_pose/info"  # Топик в Gazebo
+  ros_type_name: "geometry_msgs/msg/PoseArray"
+  gz_type_name: "gz.msgs.Pose_V"
+  direction: GZ_TO_ROS
+
+
+# - ros_topic_name: "link_states"
+#   gz_topic_name: "link_states"
+#   ros_type_name: "gazebo_msgs/msg/LinkStates"
+#   gz_type_name: "gz.msgs.LinkStates"
+#   direction: GZ_TO_ROS

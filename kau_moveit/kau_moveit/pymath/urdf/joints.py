@@ -42,19 +42,19 @@ class Joint(URDFBasic):
         else:
             parent.set('link', self.parent)
             child.set('link', self.child)
+        children: list[Element] = []
         if self.depends_on:
             limit_source = self.depends_on[0]
             limit_coeff = self.depends_on[1]
-            # children: list[Element] = [
-            #     Element(
-            #         'mimic',
-            #         {'joint': self.depends_on[0].name, 'multiplier': f'{self.depends_on[1]:.5g}', 'offset': '0'},
-            #     ),
-            # ]
+            children.append(
+                Element(
+                    'mimic',
+                    {'joint': self.depends_on[0].name, 'multiplier': f'{self.depends_on[1]:.5g}', 'offset': '0'},
+                ),
+            )
         else:
             limit_source = self
             limit_coeff = 1
-        children: list[Element] = []
         return (
             children
             + [

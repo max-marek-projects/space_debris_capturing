@@ -337,21 +337,21 @@
   <joint name="drive3" type="prismatic">
     <parent link="link2" />
     <child link="link33" />
-    <origin xyz="4.2 0 0" rpy="1.5708 6.1232e-17 1.5708" />
+    <origin xyz="4.2 0 0" rpy="1.5708 0 1.5708" />
     <axis xyz="0 0 1" />
     <limit lower="0" upper="8.7" effort="1000.1" velocity="3.071" />
   </joint>
   <joint name="drive31" type="prismatic">
     <parent link="link2" />
     <child link="link31" />
-    <origin xyz="4.2 0 0" rpy="1.5708 6.1232e-17 1.5708" />
+    <origin xyz="4.2 0 0" rpy="1.5708 0 1.5708" />
     <axis xyz="0 0 1" />
     <limit lower="0" upper="2.9" effort="1000.1" velocity="3.071" />
   </joint>
   <joint name="drive32" type="prismatic">
     <parent link="link2" />
     <child link="link32" />
-    <origin xyz="4.2 0 0" rpy="1.5708 6.1232e-17 1.5708" />
+    <origin xyz="4.2 0 0" rpy="1.5708 0 1.5708" />
     <axis xyz="0 0 1" />
     <limit lower="0" upper="5.8" effort="1000.1" velocity="3.071" />
   </joint>

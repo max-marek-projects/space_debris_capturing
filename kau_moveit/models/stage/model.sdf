@@ -261,6 +261,7 @@
         </geometry>
         <pose>0.36946 -0.36946 -4.475 0 -0.33055 -0.7854</pose>
       </collision>
+      <pose>0 0 0 0 0 0</pose>
     </link>
     <link name="stage_ee">
       <inertial>
@@ -274,25 +275,11 @@
           <izz>0.001</izz>
         </inertia>
       </inertial>
+      <pose>0 0 -3.05 0 -0 0</pose>
     </link>
     <joint name="stage_ee_position" type="fixed">
       <parent>stage_link</parent>
       <child>stage_ee</child>
-      <pose>0 0 -3.05 0 -0 0</pose>
     </joint>
-    <plugin filename="libgz_ros2_control-system.so" name="gz_ros2_control::GazeboSystem">
-      <ros>
-        <namespace>/stage</namespace>
-      </ros>
-      <joints>
-        <joint name="stage_ee_position"/>
-      </joints>
-    </plugin>
-    <plugin filename="libgz_ros_p3d.so" name="gz::sim::systems::P3DPublisher">
-      <frame>stage_ee</frame>
-      <world_frame>world</world_frame>
-      <topic>/stage/pose</topic>
-      <update_rate>30</update_rate>
-    </plugin>
   </model>
 </sdf>
