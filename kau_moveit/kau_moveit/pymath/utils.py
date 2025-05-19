@@ -4,7 +4,7 @@ from abc import ABC, abstractmethod
 from functools import wraps
 from math import ceil
 from time import time
-from typing import Any, Callable, Optional, ParamSpec, TypeVar
+from typing import Callable, Optional, ParamSpec, Sequence, TypeVar
 
 import numpy as np
 from matplotlib import pyplot as plt
@@ -25,6 +25,9 @@ class LoggerHandler:
 
 class ResponseModel(LoggerHandler, ABC):
     """Класс модели, на которую можно подать ступенчатое входящее воздействие."""
+
+    output: list[float]
+    input: list[float]
 
     def __init__(self) -> None:
         """Инициализировать обработчик модели со ступенчатым воздействием."""
@@ -131,6 +134,7 @@ class ResponseModel(LoggerHandler, ABC):
             ax.legend()
             if plot:
                 plt.show()
+        self.reset()
         return np.array(times, dtype=np.float64), np.array(output, dtype=np.float64), settling_time
 
     def custom_signal(
@@ -179,10 +183,11 @@ class ResponseModel(LoggerHandler, ABC):
             ax.legend()
             if plot:
                 plt.show()
+        self.reset()
         return np.array(times, dtype=np.float64), np.array(output, dtype=np.float64)
 
     @abstractmethod
-    def __call__(self, *args: Any, **kwds: Any) -> Any:
+    def __call__(self, input_value: Sequence[float] | float) -> float | tuple[float, ...]:
         """Вызвать модель с заданными входными данными.
 
         Returns:

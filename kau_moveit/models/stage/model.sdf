@@ -40,98 +40,98 @@
       <visual name="nozzle_visual0">
         <geometry>
           <box>
-            <size>0.02 0.7271 2.6959</size>
+            <size>0.02 0.7271 2.5545</size>
           </box>
         </geometry>
         <material>
           <ambient>1 1 1 0.5</ambient>
           <diffuse>1 1 1 0.5</diffuse>
         </material>
-        <pose>0.5225 0 -4.475 0 -0.33055 0</pose>
+        <pose>0.5225 0 -4.55 0 -0.34961 0</pose>
       </visual>
       <visual name="nozzle_visual1">
         <geometry>
           <box>
-            <size>0.02 0.7271 2.6959</size>
+            <size>0.02 0.7271 2.5545</size>
           </box>
         </geometry>
         <material>
           <ambient>1 1 1 0.5</ambient>
           <diffuse>1 1 1 0.5</diffuse>
         </material>
-        <pose>0.36946 0.36946 -4.475 0 -0.33055 0.7854</pose>
+        <pose>0.36946 0.36946 -4.55 0 -0.34961 0.7854</pose>
       </visual>
       <visual name="nozzle_visual2">
         <geometry>
           <box>
-            <size>0.02 0.7271 2.6959</size>
+            <size>0.02 0.7271 2.5545</size>
           </box>
         </geometry>
         <material>
           <ambient>1 1 1 0.5</ambient>
           <diffuse>1 1 1 0.5</diffuse>
         </material>
-        <pose>3.1994e-17 0.5225 -4.475 0 -0.33055 1.5708</pose>
+        <pose>3.1994e-17 0.5225 -4.55 0 -0.34961 1.5708</pose>
       </visual>
       <visual name="nozzle_visual3">
         <geometry>
           <box>
-            <size>0.02 0.7271 2.6959</size>
+            <size>0.02 0.7271 2.5545</size>
           </box>
         </geometry>
         <material>
           <ambient>1 1 1 0.5</ambient>
           <diffuse>1 1 1 0.5</diffuse>
         </material>
-        <pose>-0.36946 0.36946 -4.475 0 -0.33055 2.3562</pose>
+        <pose>-0.36946 0.36946 -4.55 0 -0.34961 2.3562</pose>
       </visual>
       <visual name="nozzle_visual4">
         <geometry>
           <box>
-            <size>0.02 0.7271 2.6959</size>
+            <size>0.02 0.7271 2.5545</size>
           </box>
         </geometry>
         <material>
           <ambient>1 1 1 0.5</ambient>
           <diffuse>1 1 1 0.5</diffuse>
         </material>
-        <pose>-0.5225 6.3988e-17 -4.475 0 -0.33055 3.1416</pose>
+        <pose>-0.5225 6.3988e-17 -4.55 0 -0.34961 3.1416</pose>
       </visual>
       <visual name="nozzle_visual5">
         <geometry>
           <box>
-            <size>0.02 0.7271 2.6959</size>
+            <size>0.02 0.7271 2.5545</size>
           </box>
         </geometry>
         <material>
           <ambient>1 1 1 0.5</ambient>
           <diffuse>1 1 1 0.5</diffuse>
         </material>
-        <pose>-0.36946 -0.36946 -4.475 0 -0.33055 -2.3562</pose>
+        <pose>-0.36946 -0.36946 -4.55 0 -0.34961 -2.3562</pose>
       </visual>
       <visual name="nozzle_visual6">
         <geometry>
           <box>
-            <size>0.02 0.7271 2.6959</size>
+            <size>0.02 0.7271 2.5545</size>
           </box>
         </geometry>
         <material>
           <ambient>1 1 1 0.5</ambient>
           <diffuse>1 1 1 0.5</diffuse>
         </material>
-        <pose>-9.5982e-17 -0.5225 -4.475 0 -0.33055 -1.5708</pose>
+        <pose>-9.5982e-17 -0.5225 -4.55 0 -0.34961 -1.5708</pose>
       </visual>
       <visual name="nozzle_visual7">
         <geometry>
           <box>
-            <size>0.02 0.7271 2.6959</size>
+            <size>0.02 0.7271 2.5545</size>
           </box>
         </geometry>
         <material>
           <ambient>1 1 1 0.5</ambient>
           <diffuse>1 1 1 0.5</diffuse>
         </material>
-        <pose>0.36946 -0.36946 -4.475 0 -0.33055 -0.7854</pose>
+        <pose>0.36946 -0.36946 -4.55 0 -0.34961 -0.7854</pose>
       </visual>
       <collision name="stage_boarders_collision0">
         <geometry>
@@ -200,66 +200,66 @@
       <collision name="nozzle_collision0">
         <geometry>
           <box>
-            <size>0.02 0.7271 2.6959</size>
+            <size>0.02 0.7271 2.5545</size>
           </box>
         </geometry>
-        <pose>0.5225 0 -4.475 0 -0.33055 0</pose>
+        <pose>0.5225 0 -4.55 0 -0.34961 0</pose>
       </collision>
       <collision name="nozzle_collision1">
         <geometry>
           <box>
-            <size>0.02 0.7271 2.6959</size>
+            <size>0.02 0.7271 2.5545</size>
           </box>
         </geometry>
-        <pose>0.36946 0.36946 -4.475 0 -0.33055 0.7854</pose>
+        <pose>0.36946 0.36946 -4.55 0 -0.34961 0.7854</pose>
       </collision>
       <collision name="nozzle_collision2">
         <geometry>
           <box>
-            <size>0.02 0.7271 2.6959</size>
+            <size>0.02 0.7271 2.5545</size>
           </box>
         </geometry>
-        <pose>3.1994e-17 0.5225 -4.475 0 -0.33055 1.5708</pose>
+        <pose>3.1994e-17 0.5225 -4.55 0 -0.34961 1.5708</pose>
       </collision>
       <collision name="nozzle_collision3">
         <geometry>
           <box>
-            <size>0.02 0.7271 2.6959</size>
+            <size>0.02 0.7271 2.5545</size>
           </box>
         </geometry>
-        <pose>-0.36946 0.36946 -4.475 0 -0.33055 2.3562</pose>
+        <pose>-0.36946 0.36946 -4.55 0 -0.34961 2.3562</pose>
       </collision>
       <collision name="nozzle_collision4">
         <geometry>
           <box>
-            <size>0.02 0.7271 2.6959</size>
+            <size>0.02 0.7271 2.5545</size>
           </box>
         </geometry>
-        <pose>-0.5225 6.3988e-17 -4.475 0 -0.33055 3.1416</pose>
+        <pose>-0.5225 6.3988e-17 -4.55 0 -0.34961 3.1416</pose>
       </collision>
       <collision name="nozzle_collision5">
         <geometry>
           <box>
-            <size>0.02 0.7271 2.6959</size>
+            <size>0.02 0.7271 2.5545</size>
           </box>
         </geometry>
-        <pose>-0.36946 -0.36946 -4.475 0 -0.33055 -2.3562</pose>
+        <pose>-0.36946 -0.36946 -4.55 0 -0.34961 -2.3562</pose>
       </collision>
       <collision name="nozzle_collision6">
         <geometry>
           <box>
-            <size>0.02 0.7271 2.6959</size>
+            <size>0.02 0.7271 2.5545</size>
           </box>
         </geometry>
-        <pose>-9.5982e-17 -0.5225 -4.475 0 -0.33055 -1.5708</pose>
+        <pose>-9.5982e-17 -0.5225 -4.55 0 -0.34961 -1.5708</pose>
       </collision>
       <collision name="nozzle_collision7">
         <geometry>
           <box>
-            <size>0.02 0.7271 2.6959</size>
+            <size>0.02 0.7271 2.5545</size>
           </box>
         </geometry>
-        <pose>0.36946 -0.36946 -4.475 0 -0.33055 -0.7854</pose>
+        <pose>0.36946 -0.36946 -4.55 0 -0.34961 -0.7854</pose>
       </collision>
       <pose>0 0 0 0 0 0</pose>
     </link>

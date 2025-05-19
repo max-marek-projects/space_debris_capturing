@@ -1,6 +1,6 @@
 """Дополнительные функции для работы с математическими функциями."""
 
-from typing import TypeVar
+from typing import Any, TypeVar
 
 import numpy as np
 from numpy.typing import NDArray
@@ -23,7 +23,7 @@ def get_tensor(
         raise
 
 
-Matrix = TypeVar('Matrix', bound=NDArray[np.float64])
+Matrix = TypeVar('Matrix', bound=NDArray[np.floating[Any]])
 
 
 def ensure_zeros(matrix: Matrix) -> Matrix:

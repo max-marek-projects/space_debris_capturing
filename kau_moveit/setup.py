@@ -35,7 +35,7 @@ setup(
         ],
     },
     package_data={
-        'kau_moveit': ['py.typed'],
+        'kau_moveit': ['py.typed', 'data'],
         'kau_moveit.pymath': ['py.typed'],
         'kau_moveit.KAU': ['py.typed'],
         'kau_moveit.pymath.algorythms': ['py.typed'],

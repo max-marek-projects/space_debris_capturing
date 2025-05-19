@@ -26,7 +26,8 @@ if TYPE_CHECKING:
 class Drive(ResponseModel):
     """Модель привода."""
 
-    MEASURE: Literal['output', 'error'] = 'output'
+    _POSSIBLE_MEASURES = Literal['output', 'error', 'torque']
+    _MEASURE: _POSSIBLE_MEASURES = 'output'
     LINEAR = False
 
     def __init__(
@@ -57,14 +58,29 @@ class Drive(ResponseModel):
             self._motor: Motor | None = None
             self._motor_linear: TransferFunction | None = None
             self._linear: TransferFunction | None = None
-        self.output: float = 0
-        self.acceleration: float = 0
-        self.integrators = Integrator() ** 2
+        self.output: list[float] = [0]
+        self.backlash_acceleration: float = 0
+        self.position_integrator = Integrator()
+        self.speed_integrator = Integrator()
         self.type = type
         self.boarders = boarders
         self.parent = parent
         self.child = child
         self.depends_on = depends_on
+
+    @property
+    def MEASURE(self) -> _POSSIBLE_MEASURES:
+        """Получить используемую измеряемую величину."""
+        return self._MEASURE
+
+    @MEASURE.setter
+    def MEASURE(self, value: _POSSIBLE_MEASURES) -> None:
+        """Задать значение для измеряемой величины."""
+        self._MEASURE = value
+        if value == 'torque':
+            self.motor.MEASURE = 'torque'
+        else:
+            self.motor.MEASURE = 'acceleration'
 
     @property
     def is_rotational(self) -> bool:
@@ -129,34 +145,44 @@ class Drive(ResponseModel):
             raise WrongArgumentValueError('Мотор не был задан до этого')
         return self._linear
 
-    def __call__(self, q: float) -> float:
+    def __call__(self, input_value: float | Sequence[float]) -> float:
         """Задать желаемое положение привода.
 
         Args:
-            q: желаемое положение привода.
+            input_value: желаемое положение привода (или желаемое положение и ускорение привода).
 
         Returns:
             Итоговое положение привода
         """
-        q -= self.output
+        if self._MEASURE == 'torque':
+            if isinstance(input_value, (int, float)):
+                raise Exception('Получено неверное значение для расчёта момента')
+            self.backlash_acceleration, backlash_speed, backlash_position = input_value[1:]
+        else:
+            backlash_position = self.output[0]
+        q = input_value if isinstance(input_value, (int, float)) else input_value[0]
+        q -= backlash_position
         error = q
         if self.serial:
             q = self.serial(q)
         if self.parallel:
-            q -= self.parallel(self.acceleration)
-        self.acceleration = self.motor_linear(q) if self.LINEAR else self.motor(q)
-        self.output = self.integrators(self.acceleration)
-        return self.output if self.MEASURE == 'output' else error
+            q -= self.parallel(self.backlash_acceleration)
+        if self._MEASURE == 'torque':
+            return self.motor([q, backlash_speed * self.motor._gearbox.i])
+        self.backlash_acceleration = self.motor_linear(q) if self.LINEAR else self.motor(q)
+        self.output = [self.position_integrator(self.speed_integrator(self.backlash_acceleration))]
+        return self.output[0] if self._MEASURE == 'output' else error
 
     def reset(self) -> None:
         """Обнулить все показатели двигателя."""
-        self.output = 0
-        self.acceleration = 0
+        self.output = [0]
+        self.backlash_acceleration = 0
         if self.serial:
             self.serial.reset()
         if self.parallel:
             self.parallel.reset()
-        self.integrators.reset()
+        self.speed_integrator.reset()
+        self.position_integrator.reset()
         self.motor = self.motor
         self.motor.reset()
 
@@ -411,7 +437,7 @@ class Drive(ResponseModel):
             skip_optimizing: пропустить оптимизацию.
             by: проводить оптимизацию по синусу / единичной функции.
         """
-        self.MEASURE = 'error' if custom_signal else 'output'
+        self._MEASURE = 'error' if custom_signal else 'output'
         self.reset()
         if not tf_type:
             tf_type = TransferFunction(self.serial.K if self.serial else 1, [1, 1.01], [1, 1.02])

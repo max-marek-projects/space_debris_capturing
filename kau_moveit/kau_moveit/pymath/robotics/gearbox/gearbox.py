@@ -1,7 +1,7 @@
 """Моделирование редуктора."""
 
 from math import pi
-from typing import Optional
+from typing import Sequence
 
 from ...materials.steels import Steel40X
 from ...math import Backlash, Integrator
@@ -21,8 +21,8 @@ class GearBox(ResponseModel):
         i: float,
         J: float,
         KPD: float,
-        backlash: Optional[float] = None,
-        shafts: Optional[list[Shaft]] = None,
+        backlash: float | None = None,
+        shafts: list[Shaft] | None = None,
     ) -> None:
         """Инициализировать модель редуктора.
 
@@ -42,7 +42,7 @@ class GearBox(ResponseModel):
             shafts = []
         self.shafts = shafts
 
-    def __call__(self, acceleration: float, J_load: float) -> tuple[float, float]:
+    def __call__(self, input_value: Sequence[float] | float) -> tuple[float, float]:
         """Задать текущее ускорение редуктора.
 
         Args:
@@ -51,6 +51,12 @@ class GearBox(ResponseModel):
         Returns:
             Кортеж из положения внешнего вала редуктора, приведённого момента.
         """
+        if isinstance(input_value, (int, float)):
+            raise Exception(
+                'Неверно задано входное значение. Должна быть последовательность из 2-х элементов: '
+                'Ускорения и момента инерции',
+            )
+        acceleration, J_load = input_value
         output_acceleration = acceleration / self.i
         output_position = self.integrators(output_acceleration)
         if self.backlash:

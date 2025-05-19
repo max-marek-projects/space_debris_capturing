@@ -1,6 +1,8 @@
 """Моделирование манипулятора на борту космического аппарата-утилизатора."""
 
-from math import pi
+from math import cos, pi, sin
+
+import numpy as np
 
 from kau_moveit.pymath.bodies import Cylinder, HollowCylinder, Point
 from kau_moveit.pymath.robotics import Drive
@@ -223,3 +225,133 @@ class KAUManipulator(Manipulator):
         super().__init__(
             drives=(drive1, drive2, drive3, drive31, drive32, drive4, drive5),
         )
+
+    @property
+    def jacobian(self) -> np.typing.NDArray[np.float64]:
+        """Матрица Якоби манипулятора.
+
+        Returns:
+            Матрицу производных положения рабочего органа манипулятора от координат его приводов.
+        """
+        jacobian_data = np.zeros([6, self._DoF])
+        L10 = LinksData.L[0][0] + LinksData.LD * 2 + LinksData.LB
+        L20 = LinksData.L[1] + LinksData.LD / 2
+
+        q1, q2, q3, q4, q5 = self.q
+
+        # -------------------------------
+        # Производные x по qi
+        # -------------------------------
+        # dx/dq1 = -(q3 + 4.5)*sin(q1)*cos(q2)
+        #           - 3.6*sin(q1)*cos(q5)*cos(q2 - q4)
+        #           + 3.6*sin(q5)*cos(q1)
+        jacobian_data[0, 0] = (
+            -(q3 + L10) * sin(q1) * cos(q2) - L20 * sin(q1) * cos(q5) * cos(q2 - q4) + L20 * sin(q5) * cos(q1)
+        )
+
+        # dx/dq2 = ((-q3 - 4.5)*sin(q2) - 3.6*sin(q2 - q4)*cos(q5)) * cos(q1)
+        jacobian_data[0, 1] = ((-q3 - L10) * sin(q2) - L20 * sin(q2 - q4) * cos(q5)) * cos(q1)
+
+        # dx/dq3 = cos(q1) * cos(q2)
+        jacobian_data[0, 2] = cos(q1) * cos(q2)
+
+        # dx/dq4 = 3.6 * sin(q2 - q4) * cos(q1) * cos(q5)
+        jacobian_data[0, 3] = L20 * sin(q2 - q4) * cos(q1) * cos(q5)
+
+        # dx/dq5 = 3.6*sin(q1)*cos(q5) - 3.6*sin(q5)*cos(q1)*cos(q2 - q4)
+        jacobian_data[0, 4] = L20 * sin(q1) * cos(q5) - L20 * sin(q5) * cos(q1) * cos(q2 - q4)
+
+        # -------------------------------
+        # Производные y по qi
+        # -------------------------------
+        # dy/dq1 = (q3 + 4.5)*cos(q1)*cos(q2)
+        #           + 3.6*sin(q1)*sin(q5)
+        #           + 3.6*cos(q1)*cos(q5)*cos(q2 - q4)
+        jacobian_data[1, 0] = (
+            (q3 + L10) * cos(q1) * cos(q2) + L20 * sin(q1) * sin(q5) + L20 * cos(q1) * cos(q5) * cos(q2 - q4)
+        )
+
+        # dy/dq2 = ((-q3 - 4.5)*sin(q2) - 3.6*sin(q2 - q4)*cos(q5)) * sin(q1)
+        jacobian_data[1, 1] = ((-q3 - L10) * sin(q2) - L20 * sin(q2 - q4) * cos(q5)) * sin(q1)
+
+        # dy/dq3 = sin(q1) * cos(q2)
+        jacobian_data[1, 2] = sin(q1) * cos(q2)
+
+        # dy/dq4 = 3.6 * sin(q1) * sin(q2 - q4) * cos(q5)
+        jacobian_data[1, 3] = L20 * sin(q1) * sin(q2 - q4) * cos(q5)
+
+        # dy/dq5 = -3.6*sin(q1)*sin(q5)*cos(q2 - q4) - 3.6*cos(q1)*cos(q5)
+        jacobian_data[1, 4] = -L20 * sin(q1) * sin(q5) * cos(q2 - q4) - L20 * cos(q1) * cos(q5)
+
+        # -------------------------------
+        # Производные z по qi
+        # -------------------------------
+        # dz/dq1 = 0
+        jacobian_data[2, 0] = 0
+
+        # dz/dq2 = (q3 + 4.5)*cos(q2) + 3.6*cos(q5)*cos(q2 - q4)
+        jacobian_data[2, 1] = (q3 + L10) * cos(q2) + L20 * cos(q5) * cos(q2 - q4)
+
+        # dz/dq3 = sin(q2)
+        jacobian_data[2, 2] = sin(q2)
+
+        # dz/dq4 = -3.6*cos(q5)*cos(q2 - q4)
+        jacobian_data[2, 3] = -L20 * cos(q5) * cos(q2 - q4)
+
+        # dz/dq5 = -3.6*sin(q5)*sin(q2 - q4)
+        jacobian_data[2, 4] = -L20 * sin(q5) * sin(q2 - q4)
+
+        # -------------------------------
+        # Производные a_x по qi
+        # -------------------------------
+        # da_x/dq1 = -sin(q1)*cos(q5)*cos(q2 - q4) + sin(q5)*cos(q1)
+        jacobian_data[3, 0] = -sin(q1) * cos(q5) * cos(q2 - q4) + sin(q5) * cos(q1)
+
+        # da_x/dq2 = -sin(q2 - q4)*cos(q1)*cos(q5)
+        jacobian_data[3, 1] = -sin(q2 - q4) * cos(q1) * cos(q5)
+
+        # da_x/dq3 = 0
+        jacobian_data[3, 2] = 0
+
+        # da_x/dq4 = sin(q2 - q4)*cos(q1)*cos(q5)
+        jacobian_data[3, 3] = sin(q2 - q4) * cos(q1) * cos(q5)
+
+        # da_x/dq5 = sin(q1)*cos(q5) - sin(q5)*cos(q1)*cos(q2 - q4)
+        jacobian_data[3, 4] = sin(q1) * cos(q5) - sin(q5) * cos(q1) * cos(q2 - q4)
+
+        # -------------------------------
+        # Производные a_y по qi
+        # -------------------------------
+        # da_y/dq1 = sin(q1)*sin(q5) + cos(q1)*cos(q5)*cos(q2 - q4)
+        jacobian_data[4, 0] = sin(q1) * sin(q5) + cos(q1) * cos(q5) * cos(q2 - q4)
+
+        # da_y/dq2 = -sin(q1)*sin(q2 - q4)*cos(q5)
+        jacobian_data[4, 1] = -sin(q1) * sin(q2 - q4) * cos(q5)
+
+        # da_y/dq3 = 0
+        jacobian_data[4, 2] = 0
+
+        # da_y/dq4 = sin(q1)*sin(q2 - q4)*cos(q5)
+        jacobian_data[4, 3] = sin(q1) * sin(q2 - q4) * cos(q5)
+
+        # da_y/dq5 = -sin(q1)*sin(q5)*cos(q2 - q4) - cos(q1)*cos(q5)
+        jacobian_data[4, 4] = -sin(q1) * sin(q5) * cos(q2 - q4) - cos(q1) * cos(q5)
+
+        # -------------------------------
+        # Производные a_z по qi
+        # -------------------------------
+        # da_z/dq1 = 0
+        jacobian_data[5, 0] = 0
+
+        # da_z/dq2 = cos(q5)*cos(q2 - q4)
+        jacobian_data[5, 1] = cos(q5) * cos(q2 - q4)
+
+        # da_z/dq3 = 0
+        jacobian_data[5, 2] = 0
+
+        # da_z/dq4 = -cos(q5)*cos(q2 - q4)
+        jacobian_data[5, 3] = -cos(q5) * cos(q2 - q4)
+
+        # da_z/dq5 = -sin(q5)*sin(q2 - q4)
+        jacobian_data[5, 4] = -sin(q5) * sin(q2 - q4)
+        return jacobian_data

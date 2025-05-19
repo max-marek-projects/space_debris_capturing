@@ -7,6 +7,12 @@
       filename="gz-sim-physics-system"
       name="gz::sim::systems::Physics">
     </plugin>
+
+    <physics type="ode">
+      <max_step_size>0.00001</max_step_size>
+      <real_time_update_rate>100000</real_time_update_rate>
+    </physics>
+
     <!-- Plugin for handling user commands -->
     <plugin
       filename="gz-sim-user-commands-system"
@@ -36,7 +42,7 @@
       <uri>model://stage</uri>
       <name>stage</name>
       <static>false</static>
-      <pose>25.6 0 0 -1.14659 1.5708 3.14159</pose>
+      <pose>24 0 0 -1.5 1.5708 3.14159</pose>
       <plugin filename="gz-sim-velocity-control-system" name="gz::sim::systems::VelocityControl">
         <initial_linear>0 0 0</initial_linear> <!-- x, y, z [м/с] -->
         <initial_angular>-0.21 0 0</initial_angular> <!-- roll, pitch, yaw [рад/с] -->

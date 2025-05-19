@@ -1,9 +1,11 @@
 """Дополнительный функционал для матриц."""
 
 import csv
-from math import asin, atan2, cos, sin
+import math
+from typing import Callable, overload
 
 import numpy as np
+import sympy  # type: ignore[import-untyped]
 from matplotlib import pyplot as plt
 from mpl_toolkits.mplot3d.axes3d import Axes3D  # type: ignore[import-untyped]
 from numpy.typing import NDArray
@@ -74,25 +76,59 @@ class R:
     """Матрицы поворота."""
 
     @staticmethod
-    def rotx(theta: float) -> NDArray[np.float64]:
-        """Получить матрицу поворота вокруг оси x."""
-        ct = cos(theta)
-        st = sin(theta)
-        return ensure_zeros(np.array([[1, 0, 0], [0, ct, -st], [0, st, ct]], dtype=np.float64))
+    def _get_basic_operations(value: float | sympy.Expr) -> tuple[Callable, Callable, Callable]:
+        """Получить базовые операции (sin, cos, matrix)."""
+        if isinstance(value, (float, int)):
+            return math.cos, math.sin, lambda value: ensure_zeros(np.array(value, dtype=np.float64))
+        return sympy.cos, sympy.sin, sympy.Matrix
 
-    @staticmethod
-    def roty(theta: float) -> NDArray[np.float64]:
-        """Получить матрицу поворота вокруг оси x."""
-        ct = cos(theta)
-        st = sin(theta)
-        return ensure_zeros(np.array([[ct, 0, st], [0, 1, 0], [-st, 0, ct]], dtype=np.float64))
+    @classmethod
+    @overload
+    def rotx(cls, theta: float) -> NDArray[np.float64]: ...
 
-    @staticmethod
-    def rotz(theta: float) -> NDArray[np.float64]:
+    @classmethod
+    @overload
+    def rotx(cls, theta: sympy.Expr) -> sympy.Matrix: ...
+
+    @classmethod
+    def rotx(cls, theta: float | sympy.Expr) -> NDArray[np.float64] | sympy.Matrix:
         """Получить матрицу поворота вокруг оси x."""
+        cos, sin, matrix = cls._get_basic_operations(theta)
         ct = cos(theta)
         st = sin(theta)
-        return ensure_zeros(np.array([[ct, -st, 0], [st, ct, 0], [0, 0, 1]], dtype=np.float64))
+        return matrix([[1, 0, 0], [0, ct, -st], [0, st, ct]])
+
+    @classmethod
+    @overload
+    def roty(cls, theta: float) -> NDArray[np.float64]: ...
+
+    @classmethod
+    @overload
+    def roty(cls, theta: sympy.Expr) -> sympy.Matrix: ...
+
+    @classmethod
+    def roty(cls, theta: float | sympy.Expr) -> NDArray[np.float64] | sympy.Matrix:
+        """Получить матрицу поворота вокруг оси x."""
+        cos, sin, matrix = cls._get_basic_operations(theta)
+        ct = cos(theta)
+        st = sin(theta)
+        return matrix([[ct, 0, st], [0, 1, 0], [-st, 0, ct]])
+
+    @classmethod
+    @overload
+    def rotz(cls, theta: float) -> NDArray[np.float64]: ...
+
+    @classmethod
+    @overload
+    def rotz(cls, theta: sympy.Expr) -> sympy.Matrix: ...
+
+    @classmethod
+    def rotz(cls, theta: float | sympy.Expr) -> NDArray[np.float64] | sympy.Matrix:
+        """Получить матрицу поворота вокруг оси x."""
+        cos, sin, matrix = cls._get_basic_operations(theta)
+        ct = cos(theta)
+        st = sin(theta)
+        return matrix([[ct, -st, 0], [st, ct, 0], [0, 0, 1]])
 
     @staticmethod
     def to_rpy(rotational: NDArray[np.float64]) -> tuple[float, float, float]:
@@ -101,17 +137,17 @@ class R:
             raise ValueError('Матрица должна быть 3x3')
 
         # Вычисление угла pitch (θ)
-        pitch = asin(-rotational[2][0])
+        pitch = math.asin(-rotational[2][0])
 
         # Проверка на сингулярность (cos(pitch) == 0)
-        if abs(cos(pitch)) < 1e-6:
+        if abs(math.cos(pitch)) < 1e-6:
             # Сингулярный случай (pitch = ±90°)
-            roll = atan2(-rotational[1][2], rotational[1][1])
+            roll = math.atan2(-rotational[1][2], rotational[1][1])
             yaw = 0.0
         else:
             # Общий случай
-            roll = atan2(rotational[2][1], rotational[2][2])
-            yaw = atan2(rotational[1][0], rotational[0][0])
+            roll = math.atan2(rotational[2][1], rotational[2][2])
+            yaw = math.atan2(rotational[1][0], rotational[0][0])
 
         return (roll, pitch, yaw)
 
@@ -146,23 +182,57 @@ class T:
     """Однородные матрицы преобразования."""
 
     @staticmethod
-    def transl(x: float = 0, y: float = 0, z: float = 0) -> NDArray[np.float64]:
-        """Получить однородную матрицу преобразования для перемещений."""
-        t = np.array([x, y, z], dtype=np.float64)
+    @overload
+    def transl(x: float = 0, y: float = 0, z: float = 0) -> NDArray[np.float64]: ...
 
-        T = np.identity(4, dtype=t.dtype)
+    @staticmethod
+    @overload
+    def transl(x: sympy.Expr = 0, y: sympy.Expr = 0, z: sympy.Expr = 0) -> sympy.Matrix: ...
+
+    @staticmethod
+    def transl(
+        x: float | sympy.Expr = 0,
+        y: float | sympy.Expr = 0,
+        z: float | sympy.Expr = 0,
+    ) -> NDArray[np.float64] | sympy.Matrix:
+        """Получить однородную матрицу преобразования для перемещений."""
+        t = [x, y, z]
+
+        T = (
+            sympy.eye(4)
+            if any(isinstance(value, sympy.Expr) for value in (x, y, z))
+            else np.identity(4, dtype=np.float64)
+        )
         T[:3, 3] = t
         return T
 
     @staticmethod
+    @overload
     def from_rotational(
         rotational: NDArray[np.float64],
         x: float = 0,
         y: float = 0,
         z: float = 0,
-    ) -> NDArray[np.float64]:
+    ) -> NDArray[np.float64]: ...
+
+    @staticmethod
+    @overload
+    def from_rotational(
+        rotational: sympy.Matrix,
+        x: sympy.Expr = 0,
+        y: sympy.Expr = 0,
+        z: sympy.Expr = 0,
+    ) -> sympy.Matrix: ...
+
+    @staticmethod
+    def from_rotational(
+        rotational: NDArray[np.float64] | sympy.Matrix,
+        x: float | sympy.Expr = 0,
+        y: float | sympy.Expr = 0,
+        z: float | sympy.Expr = 0,
+    ) -> NDArray[np.float64] | sympy.Matrix:
         """ПОлучить матрицу однородного преобразования из матрицы поворота."""
-        T = np.identity(4, dtype=rotational.dtype)
+        T = sympy.eye(4) if isinstance(rotational, sympy.Matrix) else np.identity(4, dtype=rotational.dtype)
         for i, value in zip(range(3), (x, y, z)):
             T[i, 3] = value
         T[:3, :3] = rotational

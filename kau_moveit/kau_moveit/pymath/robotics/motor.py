@@ -17,6 +17,8 @@ from .gearbox import GearBox
 class Motor(ResponseModel):
     """Базовая модель двигателя."""
 
+    MEASURE: Literal['torque', 'acceleration'] = 'acceleration'
+
     class Defaults:
         """Значения по-умолчанию."""
 
@@ -80,7 +82,7 @@ class Motor(ResponseModel):
         # создание переменных для расчёта
         self.LR_TransferFunction = TransferFunction(1, [1], [R_a, L_a])
         self.integrator = Integrator()
-        self.output: float = 0
+        self.output: list[float] = [0]
         self._gearbox = GearBox(i=1, J=0, KPD=0.8, backlash=0)
         self.J_sum = J
         self._J_load: float = 0
@@ -92,23 +94,33 @@ class Motor(ResponseModel):
         self.T_em = self.J * self.R_a / (self.K_m * self.K_w)
         self.T_e = self.L_a / self.R_a
 
-    def __call__(self, U: float) -> float:
+    def __call__(self, input_value: float | Sequence[float]) -> float:
         """Задать текущее управляющее напряжение двигателя.
 
         Args:
-            U: управляющее напряжение.
+            input: управляющее напряжение.
         """
+        if self.MEASURE == 'torque':
+            if isinstance(input_value, (int, float)):
+                raise Exception('Получено единичное значение, а нужно получить ещё и обратную связь по скорости')
+            control_voltage, backlash_speed = input_value
+        else:
+            control_voltage = input_value if isinstance(input_value, (int, float)) else input_value[0]
+            backlash_speed = self.integrator(self.output)
         I_theor = self.LR_TransferFunction(
-            saturation(U, self.U_min, self.U_max) - self.K_w * self.integrator(self.output),
+            saturation(control_voltage, self.U_min, self.U_max) - self.K_w * backlash_speed,
         )
-        self.output = saturation(I_theor, self.I_min, self.I_max) * self.K_m / self.J_sum
-        return self.output / self._gearbox.i
+        control_torque = saturation(I_theor, self.I_min, self.I_max) * self.K_m
+        if self.MEASURE == 'torque':
+            return control_torque * self._gearbox.i
+        self.output = [control_torque / self.J_sum]
+        return self.output[0] / self._gearbox.i
 
     def reset(self) -> None:
         """Обнулить показатели мотора."""
         self.LR_TransferFunction.reset()
         self.integrator.reset()
-        self.output = 0
+        self.output = [0]
         self.gearbox.integrators.reset()
 
     @property

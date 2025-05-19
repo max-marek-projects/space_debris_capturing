@@ -84,22 +84,33 @@ class Joint(URDFBasic):
             )
         )
 
+    _ALLOWED_COMMAND_INTERFACES = Literal['position', 'effort']
+    _ALLOWED_STATE_INTERFACES = _ALLOWED_COMMAND_INTERFACES | Literal['velocity', 'acceleration']
+
     def get_command_urdf(
         self,
-        command_interface_name: Literal['position'] = 'position',
-        state_interface_name: Literal['position'] = 'position',
+        command_interface_name: _ALLOWED_COMMAND_INTERFACES = 'position',
+        state_interfaces_names: tuple[_ALLOWED_STATE_INTERFACES, ...] = ('position',),
     ) -> Element:
         """Получить представление URDF для управления двигателем."""
         element = Element(self.TAG, {'name': self.name})
-        if self.boarders:
-            command_interface = Element('command_interface', {'name': command_interface_name})
+        command_interface = Element('command_interface', {'name': command_interface_name})
+        boarders_source, boarders_scale = (self, 1) if not self.depends_on else self.depends_on
+        if (boarders_source.boarders and command_interface_name == 'position') or (
+            command_interface_name == 'effort' and boarders_source.max_load is not None
+        ):
             min_boarder = Element('param', {'name': 'min'})
-            min_boarder.text = f'{self.boarders[0]:.5g}'
             max_boarder = Element('param', {'name': 'max'})
-            max_boarder.text = f'{self.boarders[1]:.5g}'
+            if boarders_source.boarders and command_interface_name == 'position':
+                min_boarder.text = f'{boarders_source.boarders[0] * boarders_scale:.5g}'
+                max_boarder.text = f'{boarders_source.boarders[1] * boarders_scale:.5g}'
+            if command_interface_name == 'effort' and boarders_source.max_load is not None:
+                min_boarder.text = f'{-boarders_source.max_load / boarders_scale:.5g}'
+                max_boarder.text = f'{boarders_source.max_load / boarders_scale:.5g}'
             command_interface.append(min_boarder)
             command_interface.append(max_boarder)
-            element.append(command_interface)
-        state_interface = Element('state_interface', {'name': state_interface_name})
-        element.append(state_interface)
+        element.append(command_interface)
+        for state_interface_name in state_interfaces_names:
+            state_interface = Element('state_interface', {'name': state_interface_name})
+            element.append(state_interface)
         return element

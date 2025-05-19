@@ -1,15 +1,18 @@
 """Моделирование математики работы системы."""
 
+import time
+from dataclasses import dataclass
 from functools import reduce
 from itertools import zip_longest
 from math import isclose, log10
 from operator import add, mul
-from typing import Any, Literal, NamedTuple, Optional, Union
+from typing import Any, Callable, Literal, NamedTuple, Optional, Sequence, Union
 
 import matplotlib.pyplot as plt
 import matplotlib.ticker as plticker
 import numpy as np
 from matplotlib.pyplot import Axes
+from numpy.typing import NDArray
 from scipy import signal  # type: ignore[import-untyped]
 from sympy import Poly, fraction, pretty, roots, simplify, symbols  # type: ignore[import-untyped]
 from sympy.core import Add  # type: ignore[import-untyped]
@@ -52,6 +55,8 @@ class TransferFunction(ResponseModel):
         K: float = 1,
         numenator: list[float] = [1],
         denominator: list[float] = [1],
+        min_output: float | None = None,
+        max_output: float | None = None,
     ) -> None:
         """Инициализировать передаточную функцию.
 
@@ -88,6 +93,8 @@ class TransferFunction(ResponseModel):
         self._K = K_n / K_d
         self.reset()
         self._update()
+        self.min_output = min_output
+        self.max_output = max_output
         self.logger.debug(f'Инициализирована передаточная функция:\n{self.__repr__()}')
 
     @property
@@ -182,14 +189,14 @@ class TransferFunction(ResponseModel):
         """
         return self._K_d, self._d_num, self._d_den
 
-    def __call__(self, input: float) -> float:
+    def __call__(self, input_value: Sequence[float] | float) -> float:
         """Получить значение передаточной функции с шагом.
 
         Args:
             input: входящее значение.
         """
         K_d, d_num, d_den = self.discrete_data
-        self.input_values.append(input)
+        self.input_values.append(input_value if isinstance(input_value, (int, float)) else input_value[0])
         self.input_values.pop(0)
         self.output_values.pop(0)
         output = (
@@ -204,6 +211,10 @@ class TransferFunction(ResponseModel):
                 0,
             )
         ) / d_den[-1]
+        if self.max_output is not None and output > self.max_output:
+            output = self.max_output
+        if self.min_output is not None and output < self.min_output:
+            output = self.min_output
         self.output_values.append(output)
         return output
 
@@ -547,6 +558,65 @@ class TransferFunction(ResponseModel):
 class Integrator(TransferFunction):
     """Модель интегратора."""
 
-    def __init__(self) -> None:
+    def __init__(
+        self,
+        min_output: float | None = None,
+        max_output: float | None = None,
+    ) -> None:
         """Инициализировать модель интегратора."""
-        super().__init__(1, [1], [0, 1])
+        super().__init__(1, [1], [0, 1], max_output=max_output, min_output=min_output)
+
+
+@dataclass
+class PID:
+    """ПИД‑регулятор."""
+
+    Kp: float
+    Ki: float
+    Kd: float
+    value: float | NDArray[np.float64]
+    time_source: Callable[[], float] = time.time
+
+    def __post_init__(self) -> None:
+        """Инициализировать ПИД-регулятор."""
+        self.reset()
+
+    def reset(self) -> None:
+        """Сбросить внутреннее состояние регулятора."""
+        self._integral = self._zero
+        self._prev_measure = self._zero
+        self._prev_time: float | None = None
+
+    @property
+    def _zero(self) -> NDArray[np.float64] | float:
+        """Получить нулевое значение."""
+        return np.zeros_like(self.value) if isinstance(self.value, np.ndarray) else 0.0
+
+    def __call__(self, measurement: float | NDArray[np.float64]) -> float | NDArray[np.float64]:
+        """Вычислить управляющее воздействие на основе текущего измерения.
+
+        measurement — текущее значение контролируемой величины
+        возвращает float — сигнал управления u(t)
+        """
+        now = self.time_source()
+        if self._prev_time is None:
+            dt = 0.0
+        else:
+            dt = now - self._prev_time
+
+        # Интегральный вклад
+        if dt > 0:
+            self._integral += measurement * dt
+
+        # Дифференциальный вклад
+        if dt > 0:
+            derivative = (measurement - self._prev_measure) / dt
+        else:
+            derivative = self._zero
+
+        # Сохранение для следующего шага
+        self._prev_measure = measurement
+        self._prev_time = now
+
+        # Итоговый управляющий сигнал
+        return self.Kp * measurement + self.Ki * self._integral + self.Kd * derivative

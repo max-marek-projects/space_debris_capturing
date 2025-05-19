@@ -33,7 +33,13 @@ class URDF(URDFBasic, ABC):
         """Все дочерние теги для текущего."""
         return [element.to_urdf(**kwargs) for element in [*self.links, *self.joints, *self.gazebo]]
 
-    def get_urdf_control(self, macro_name: str) -> ElementTree:
+    def get_urdf_control(
+        self,
+        macro_name: str,
+        interfaces: (
+            dict[str, tuple[Joint._ALLOWED_COMMAND_INTERFACES, tuple[Joint._ALLOWED_STATE_INTERFACES, ...]]] | None
+        ) = None,
+    ) -> ElementTree:
         """Преобразовать в URDF для контроля двигателей."""
         ros2_control = Element('ros2_control', name='RobotSystem', type='system')
         hardware = Element('hardware')
@@ -43,7 +49,16 @@ class URDF(URDFBasic, ABC):
         ros2_control.append(hardware)
         for joint in self.joints:
             if joint.type in ('prismatic', 'revolute'):
-                ros2_control.append(joint.get_command_urdf('position', 'position'))
+                ros2_control.append(
+                    joint.get_command_urdf(
+                        command_interface_name=(
+                            interfaces[joint.name][0] if interfaces and interfaces.get(joint.name) else 'position'
+                        ),
+                        state_interfaces_names=(
+                            interfaces[joint.name][1] if interfaces and interfaces.get(joint.name) else ('position',)
+                        ),
+                    ),
+                )
         xacro = Element('xacro:macro', {'name': macro_name})
         xacro.append(ros2_control)
         robot = Element('robot', {'xmlns:xacro': 'http://wiki.ros.org/xacro'})

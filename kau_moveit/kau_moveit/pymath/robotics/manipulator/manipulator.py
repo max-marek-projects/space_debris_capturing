@@ -12,6 +12,18 @@ from matplotlib.pyplot import Figure
 from mpl_toolkits.mplot3d.art3d import Line3D  # type: ignore[import-untyped]
 from mpl_toolkits.mplot3d.axes3d import Axes3D  # type: ignore[import-untyped]
 from numpy.typing import NDArray
+from sympy import (  # type: ignore[import-untyped]
+    Expr,
+    Float,
+    Integer,
+    Matrix,
+    diff,
+    eye,
+    pretty,
+    simplify,
+    symbols,
+    trigsimp,
+)
 
 from ... import config
 from ...math.matrices import R, T
@@ -546,3 +558,45 @@ class Manipulator(LoggerHandler):
             fkine = self.fkine
             ax.quiver(*fkine[0:3, 3], *fkine[0:3, 2])
         plt.show()
+
+    def get_fkine_equations(self) -> Matrix:
+        """Получить уравнения для прямой задачи кинематики."""
+        q = symbols(f'q1:{len(self.q) + 1}')
+        fkine_equations = eye(4)
+        for drive_number, drive in enumerate(self._drives):
+            drive_matrix = T.trotz(q[drive_number]) if drive.is_rotational else T.transl(x=0, y=0, z=q[drive_number])
+            fkine_equations @= drive_matrix
+            link = drive.child
+            if not link:
+                raise Exception('Нельзя получить уравнения прямой кинематики')
+            fkine_equations = (
+                fkine_equations
+                @ T.transl(*link.lengths[:, 0])
+                @ T.trotx(link.angles[0])
+                @ T.troty(link.angles[1])
+                @ T.trotz(link.angles[2])
+            )
+            fkine_equations = fkine_equations.subs({Float(1.0): Integer(1), Float(-1.0): Integer(-1)})
+            fkine_equations = fkine_equations.applyfunc(simplify)
+            fkine_equations = fkine_equations.applyfunc(trigsimp)
+        for column_number, variables in enumerate(
+            (('x_x', 'x_y', 'x_z'), ('y_x', 'y_y', 'y_z'), ('z_x', 'z_y', 'z_z'), ('x', 'y', 'z')),
+        ):
+            for variable, equation in zip(variables, fkine_equations[:, column_number]):
+                self.logger.info(f'{variable} =\n{pretty(equation)}')
+        return fkine_equations
+
+    def get_jacobian_equations(self) -> list[Expr]:
+        """Получить уравнения для Якобиана."""
+        fkine_equations = self.get_fkine_equations()
+        q = symbols(f'q1:{len(self.q) + 1}')  # координаты всех приводов
+        jacobian_equations = []
+        for column_number, variables in enumerate(
+            (('x_x', 'x_y', 'x_z'), ('y_x', 'y_y', 'y_z'), ('z_x', 'z_y', 'z_z'), ('x', 'y', 'z')),
+        ):
+            for variable, equation in zip(variables, fkine_equations[:, column_number]):
+                for q_i in q:
+                    jacobian_equation = diff(equation, q_i).simplify()
+                    self.logger.info(f'd {variable} / d {q_i} = \n{pretty(jacobian_equation)}')
+                    jacobian_equations.append(jacobian_equation)
+        return jacobian_equations

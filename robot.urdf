@@ -1,24 +1,24 @@
 <robot name="KAU" xmlns:xacro="http://wiki.ros.org/xacro">
-  <material name="yellow_translusent">
-    <color rgba="0.8 0.8 0 0.2" />
+  <material name="white">
+    <color rgba="1 1 1 0.5" />
   </material>
   <material name="black">
     <color rgba="0 0 0 1" />
   </material>
-  <material name="white">
-    <color rgba="1 1 1 0.5" />
+  <material name="blue">
+    <color rgba="0 0 0.8 1" />
   </material>
-  <material name="gray">
-    <color rgba="0.5 0.5 0.5 1" />
-  </material>
-  <material name="green">
-    <color rgba="0 0.8 0 1" />
+  <material name="yellow_translusent">
+    <color rgba="0.8 0.8 0 0.2" />
   </material>
   <material name="red">
     <color rgba="0.8 0 0 1" />
   </material>
-  <material name="blue">
-    <color rgba="0 0 0.8 1" />
+  <material name="green">
+    <color rgba="0 0.8 0 1" />
+  </material>
+  <material name="gray">
+    <color rgba="0.5 0.5 0.5 1" />
   </material>
   <link name="base_link" />
   <link name="space_craft">
@@ -274,7 +274,7 @@
       <geometry>
         <box size="0.01 0.038268 3.3" />
       </geometry>
-      <origin xyz="1.95 0.045 -2.7555e-18" rpy="1.5708 6.1232e-17 1.5708" />
+      <origin xyz="1.95 0.045 -2.7555e-18" rpy="1.5708 -0 1.5708" />
     </collision>
     <collision>
       <geometry>
@@ -298,7 +298,7 @@
       <geometry>
         <box size="0.01 0.038268 3.3" />
       </geometry>
-      <origin xyz="1.95 -0.045 8.2664e-18" rpy="-1.5708 -1.837e-16 -1.5708" />
+      <origin xyz="1.95 -0.045 8.2664e-18" rpy="-1.5708 -0 -1.5708" />
     </collision>
     <collision>
       <geometry>
@@ -335,21 +335,23 @@
   <joint name="drive3" type="prismatic">
     <parent link="link2" />
     <child link="link33" />
-    <origin xyz="4.2 0 0" rpy="1.5708 6.1232e-17 1.5708" />
+    <origin xyz="4.2 0 0" rpy="1.5708 -0 1.5708" />
     <axis xyz="0 0 1" />
     <limit lower="0" upper="8.7" effort="1000.1" velocity="3.071" />
   </joint>
   <joint name="drive31" type="prismatic">
+    <mimic joint="drive3" multiplier="0.33333" offset="0" />
     <parent link="link2" />
     <child link="link31" />
-    <origin xyz="4.2 0 0" rpy="1.5708 6.1232e-17 1.5708" />
+    <origin xyz="4.2 0 0" rpy="1.5708 -0 1.5708" />
     <axis xyz="0 0 1" />
     <limit lower="0" upper="2.9" effort="1000.1" velocity="3.071" />
   </joint>
   <joint name="drive32" type="prismatic">
+    <mimic joint="drive3" multiplier="0.66667" offset="0" />
     <parent link="link2" />
     <child link="link32" />
-    <origin xyz="4.2 0 0" rpy="1.5708 6.1232e-17 1.5708" />
+    <origin xyz="4.2 0 0" rpy="1.5708 -0 1.5708" />
     <axis xyz="0 0 1" />
     <limit lower="0" upper="5.8" effort="1000.1" velocity="3.071" />
   </joint>
@@ -363,14 +365,14 @@
   <joint name="drive5" type="revolute">
     <parent link="link4" />
     <child link="link5" />
-    <origin xyz="0 0 0" rpy="-1.5708 -6.1232e-17 1.5708" />
+    <origin xyz="0 0 0" rpy="-1.5708 -0 1.5708" />
     <axis xyz="0 0 1" />
     <limit lower="-3.1416" upper="3.1416" effort="1756.9" velocity="0.89423" />
   </joint>
   <joint name="ee_joint" type="fixed">
     <parent link="link5" />
     <child link="ee_link" />
-    <origin xyz="3.6 0 0" rpy="1.5708 6.1232e-17 1.5708" />
+    <origin xyz="3.6 0 0" rpy="1.5708 -0 1.5708" />
   </joint>
   <gazebo>
     <plugin name="ignition::gazebo::systems::JointStatePublisher" filename="ignition-gazebo-joint-state-publisher-system">

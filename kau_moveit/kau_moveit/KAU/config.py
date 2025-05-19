@@ -20,7 +20,7 @@ class StageData:
     R = 1.95
     R_NOZZLE = 0.95
     R_NOZZLE_MIN = 0.075
-    COMBUSTION_CHANBER_LENGTH = 0.15
+    COMBUSTION_CHANBER_LENGTH = 0.30
 
     NOZZLE_SECTORS_AMOUNT = 8
 
@@ -40,6 +40,7 @@ class LinksData:
     LB = 0.4
     LH = 1.6
     LEE = 2.7
+    L10 = 4.5
 
     # Ширины
     R_OUTER = ((0.125, 0.1, 0.075, 0.05), 0.05)

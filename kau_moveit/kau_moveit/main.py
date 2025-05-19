@@ -7,7 +7,7 @@ import matplotlib.pyplot as plt
 from kau_moveit.KAU import KAUSystem
 from kau_moveit.KAU.config import Times
 from kau_moveit.pymath import logging_config
-from kau_moveit.pymath.logging import Levels
+from kau_moveit.pymath.logging import Levels, get_logger
 
 if __name__ == '__main__':
 
@@ -16,8 +16,11 @@ if __name__ == '__main__':
     PLOT = False
 
     logging_config.LEVEL = Levels.INFO
+    logger = get_logger('KAU')
 
     system = KAUSystem(nozzle_mesh_path='file://$(find kau_description)/urdf/meshes/nozzle.stl')
+    # jacobian_equations = system.manipulator.get_jacobian_equations()
+    logger.info(f'Якобиан:\n{system.manipulator.jacobian}')
     system.STEPS_AMOUNT = STEPS_AMOUNT
     system.STAGE_ANGLES_AMOUNT = STEPS_AMOUNT
     system.get_drives_coords(use_cached=USE_CACHED, plot=PLOT)
@@ -36,22 +39,33 @@ if __name__ == '__main__':
         plt.show()
     system.get_drives_loads(use_cached=USE_CACHED, plot=PLOT)
     system.select_drives(use_cached=USE_CACHED, plot_gear_ratio=PLOT)
+    max_speeds, max_accelerations = system.apply_corrections(
+        dynamic_errors=[0.003623, 0.003623, 0.05, 0.01388, 0.01388],
+        expected_settling_times=[8.5, 8.5, 3.5, 2, 2],
+        by=['step', 'step', 'sin', 'step', 'step'],
+        additional_db=[5, 5, 5, 5, 5],
+        use_cached_values=[USE_CACHED, USE_CACHED, USE_CACHED, USE_CACHED, USE_CACHED],
+        plot_values=[PLOT, PLOT, PLOT, PLOT, PLOT],
+        refresh_values=[False, False, False, False, False],
+    )
     with open('./robot.urdf', 'wb') as file:
         system.urdf.get_tree().write(file)
     with open('./stage.sdf', 'wb') as file:
         system.stage.urdf.get_tree(sdf=True).write(file)
     with open('./robot_control.urdf', 'wb') as file:
-        system.manipulator.urdf.get_urdf_control('kau_ros2_control').write(file)
+        system.manipulator.urdf.get_urdf_control(
+            'kau_ros2_control',
+            interfaces={
+                'drive1': ('effort', ('effort', 'acceleration', 'velocity', 'position')),
+                'drive2': ('effort', ('effort', 'acceleration', 'velocity', 'position')),
+                'drive3': ('effort', ('effort', 'acceleration', 'velocity', 'position')),
+                'drive31': ('position', ('position',)),
+                'drive32': ('position', ('position',)),
+                'drive4': ('effort', ('effort', 'acceleration', 'velocity', 'position')),
+                'drive5': ('effort', ('effort', 'acceleration', 'velocity', 'position')),
+            },
+        ).write(file)
         sys.exit()
-    max_speeds, max_accelerations = system.apply_corrections(
-        [0.003623, 0.003623, 0.05, 0.01388, 0.01388],
-        [8.5, 8.5, 3.5, 2, 2],
-        ['step', 'step', 'sin', 'step', 'step'],
-        [5, 5, 5, 5, 5],
-        [True, True, True, True, True],
-        [True, True, True, True, True],
-        [False, False, False, False, False],
-    )
     for drive_number, drive in enumerate(system.manipulator.drives):
         if drive_number == 2:
             drive.motor.gearbox.calculate_gears(
