@@ -1,0 +1,383 @@
+<robot name="DRS" xmlns:xacro="http://wiki.ros.org/xacro">
+  <material name="green">
+    <color rgba="0 0.8 0 1" />
+  </material>
+  <material name="red">
+    <color rgba="0.8 0 0 1" />
+  </material>
+  <material name="white">
+    <color rgba="1 1 1 0.5" />
+  </material>
+  <material name="gray">
+    <color rgba="0.5 0.5 0.5 1" />
+  </material>
+  <material name="yellow_translusent">
+    <color rgba="0.8 0.8 0 0.2" />
+  </material>
+  <material name="blue">
+    <color rgba="0 0 0.8 1" />
+  </material>
+  <material name="black">
+    <color rgba="0 0 0 1" />
+  </material>
+  <link name="base_link" />
+  <link name="space_craft">
+    <inertial>
+      <mass value="15560" />
+      <inertia ixx="1.8024e+05" ixy="0" ixz="0" iyy="1.8024e+05" iyz="0" izz="8752.5" />
+    </inertial>
+    <visual>
+      <geometry>
+        <cylinder radius="1.5" length="11.5" />
+      </geometry>
+      <material name="red" />
+    </visual>
+    <collision>
+      <geometry>
+        <cylinder radius="1.5" length="11.5" />
+      </geometry>
+    </collision>
+  </link>
+  <link name="link1">
+    <inertial>
+      <mass value="0.001" />
+      <inertia ixx="0.001" ixy="0" ixz="0" iyy="0.001" iyz="0" izz="0.001" />
+    </inertial>
+  </link>
+  <link name="link2">
+    <inertial>
+      <mass value="165.99" />
+      <inertia ixx="0.66159" ixy="0" ixz="0" iyy="101.84" iyz="0" izz="101.84" />
+    </inertial>
+    <visual>
+      <geometry>
+        <cylinder radius="0.125" length="0.3" />
+      </geometry>
+      <material name="black" />
+      <origin xyz="0.15 0 0" rpy="0 1.5708 0" />
+    </visual>
+    <visual>
+      <geometry>
+        <cylinder radius="0.125" length="0.6" />
+      </geometry>
+      <material name="black" />
+      <origin xyz="0.6 0 0" rpy="0 1.5708 0" />
+    </visual>
+    <visual>
+      <geometry>
+        <cylinder radius="0.125" length="2.9" />
+      </geometry>
+      <material name="blue" />
+      <origin xyz="2.35 0 0" rpy="0 1.5708 0" />
+    </visual>
+    <visual>
+      <geometry>
+        <cylinder radius="0.125" length="0.4" />
+      </geometry>
+      <material name="gray" />
+      <origin xyz="4 0 0" rpy="0 1.5708 0" />
+    </visual>
+    <collision>
+      <geometry>
+        <cylinder radius="0.125" length="0.6" />
+      </geometry>
+      <origin xyz="0.6 0 0" rpy="0 1.5708 0" />
+    </collision>
+  </link>
+  <link name="link33">
+    <inertial>
+      <mass value="68.83" />
+      <inertia ixx="28.934" ixy="0" ixz="0" iyy="28.934" iyz="0" izz="0.20961" />
+    </inertial>
+    <visual>
+      <geometry>
+        <cylinder radius="0.05" length="0.4" />
+      </geometry>
+      <material name="gray" />
+      <origin xyz="0 0 -3.1" rpy="0 0 0" />
+    </visual>
+    <visual>
+      <geometry>
+        <cylinder radius="0.05" length="2.9" />
+      </geometry>
+      <material name="blue" />
+      <origin xyz="0 0 -1.45" rpy="0 0 0" />
+    </visual>
+    <visual>
+      <geometry>
+        <cylinder radius="0.125" length="0.3" />
+      </geometry>
+      <material name="black" />
+      <origin xyz="0 0 0.15" rpy="0 0 0" />
+    </visual>
+    <collision>
+      <geometry>
+        <box size="0.01 0.038268 2.9" />
+      </geometry>
+      <origin xyz="0.045 0 -1.45" rpy="0 -0 0" />
+    </collision>
+    <collision>
+      <geometry>
+        <box size="0.01 0.038268 2.9" />
+      </geometry>
+      <origin xyz="0.03182 0.03182 -1.45" rpy="0 -0 0.7854" />
+    </collision>
+    <collision>
+      <geometry>
+        <box size="0.01 0.038268 2.9" />
+      </geometry>
+      <origin xyz="2.7555e-18 0.045 -1.45" rpy="0 -0 1.5708" />
+    </collision>
+    <collision>
+      <geometry>
+        <box size="0.01 0.038268 2.9" />
+      </geometry>
+      <origin xyz="-0.03182 0.03182 -1.45" rpy="0 -0 2.3562" />
+    </collision>
+    <collision>
+      <geometry>
+        <box size="0.01 0.038268 2.9" />
+      </geometry>
+      <origin xyz="-0.045 5.5109e-18 -1.45" rpy="0 -0 3.1416" />
+    </collision>
+    <collision>
+      <geometry>
+        <box size="0.01 0.038268 2.9" />
+      </geometry>
+      <origin xyz="-0.03182 -0.03182 -1.45" rpy="0 -0 -2.3562" />
+    </collision>
+    <collision>
+      <geometry>
+        <box size="0.01 0.038268 2.9" />
+      </geometry>
+      <origin xyz="-8.2664e-18 -0.045 -1.45" rpy="0 -0 -1.5708" />
+    </collision>
+    <collision>
+      <geometry>
+        <box size="0.01 0.038268 2.9" />
+      </geometry>
+      <origin xyz="0.03182 -0.03182 -1.45" rpy="0 -0 -0.7854" />
+    </collision>
+  </link>
+  <link name="link31">
+    <inertial>
+      <mass value="27.401" />
+      <inertia ixx="76.258" ixy="0" ixz="0" iyy="76.258" iyz="0" izz="0.074268" />
+    </inertial>
+    <visual>
+      <geometry>
+        <cylinder radius="0.1" length="0.4" />
+      </geometry>
+      <material name="gray" />
+      <origin xyz="0 0 -3.1" rpy="0 0 0" />
+    </visual>
+    <visual>
+      <geometry>
+        <cylinder radius="0.1" length="2.5" />
+      </geometry>
+      <material name="blue" />
+      <origin xyz="0 0 -1.65" rpy="0 0 0" />
+    </visual>
+    <visual>
+      <geometry>
+        <cylinder radius="0.1" length="0.4" />
+      </geometry>
+      <material name="gray" />
+      <origin xyz="0 0 -0.2" rpy="0 0 0" />
+    </visual>
+  </link>
+  <link name="link32">
+    <inertial>
+      <mass value="26.795" />
+      <inertia ixx="74.257" ixy="0" ixz="0" iyy="74.257" iyz="0" izz="0.040071" />
+    </inertial>
+    <visual>
+      <geometry>
+        <cylinder radius="0.075" length="0.4" />
+      </geometry>
+      <material name="gray" />
+      <origin xyz="0 0 -3.1" rpy="0 0 0" />
+    </visual>
+    <visual>
+      <geometry>
+        <cylinder radius="0.075" length="2.5" />
+      </geometry>
+      <material name="blue" />
+      <origin xyz="0 0 -1.65" rpy="0 0 0" />
+    </visual>
+    <visual>
+      <geometry>
+        <cylinder radius="0.075" length="0.4" />
+      </geometry>
+      <material name="gray" />
+      <origin xyz="0 0 -0.2" rpy="0 0 0" />
+    </visual>
+  </link>
+  <link name="link4">
+    <inertial>
+      <mass value="0.001" />
+      <inertia ixx="0.001" ixy="0" ixz="0" iyy="0.001" iyz="0" izz="0.001" />
+    </inertial>
+  </link>
+  <link name="link5">
+    <inertial>
+      <mass value="257.2" />
+      <inertia ixx="0.59332" ixy="0" ixz="0" iyy="12.075" iyz="0" izz="12.075" />
+    </inertial>
+    <visual>
+      <geometry>
+        <cylinder radius="0.125" length="0.3" />
+      </geometry>
+      <material name="black" />
+      <origin xyz="0.15 0 0" rpy="0 1.5708 0" />
+    </visual>
+    <visual>
+      <geometry>
+        <cylinder radius="0.05" length="3.3" />
+      </geometry>
+      <material name="blue" />
+      <origin xyz="1.95 0 0" rpy="0 1.5708 0" />
+    </visual>
+    <visual>
+      <geometry>
+        <sphere radius="0.1" />
+      </geometry>
+      <material name="green" />
+      <origin xyz="3 0 0" rpy="0 1.5708 0" />
+    </visual>
+    <visual>
+      <geometry>
+        <cylinder radius="0.125" length="0.6" />
+      </geometry>
+      <material name="black" />
+      <origin xyz="1.6 0 0" rpy="0 1.5708 0" />
+    </visual>
+    <collision>
+      <geometry>
+        <cylinder radius="0.125" length="0.3" />
+      </geometry>
+      <origin xyz="0.15 0 0" rpy="0 1.5708 0" />
+    </collision>
+    <collision>
+      <geometry>
+        <box size="0.01 0.038268 3.3" />
+      </geometry>
+      <origin xyz="1.95 0 -0.045" rpy="-0 1.5708 0" />
+    </collision>
+    <collision>
+      <geometry>
+        <box size="0.01 0.038268 3.3" />
+      </geometry>
+      <origin xyz="1.95 0.03182 -0.03182" rpy="1.5708 0.7854 1.5708" />
+    </collision>
+    <collision>
+      <geometry>
+        <box size="0.01 0.038268 3.3" />
+      </geometry>
+      <origin xyz="1.95 0.045 -2.7555e-18" rpy="1.5708 6.1232e-17 1.5708" />
+    </collision>
+    <collision>
+      <geometry>
+        <box size="0.01 0.038268 3.3" />
+      </geometry>
+      <origin xyz="1.95 0.03182 0.03182" rpy="1.5708 -0.7854 1.5708" />
+    </collision>
+    <collision>
+      <geometry>
+        <box size="0.01 0.038268 3.3" />
+      </geometry>
+      <origin xyz="1.95 5.5109e-18 0.045" rpy="-3.1416 -1.5708 0" />
+    </collision>
+    <collision>
+      <geometry>
+        <box size="0.01 0.038268 3.3" />
+      </geometry>
+      <origin xyz="1.95 -0.03182 0.03182" rpy="-1.5708 -0.7854 -1.5708" />
+    </collision>
+    <collision>
+      <geometry>
+        <box size="0.01 0.038268 3.3" />
+      </geometry>
+      <origin xyz="1.95 -0.045 8.2664e-18" rpy="-1.5708 -1.837e-16 -1.5708" />
+    </collision>
+    <collision>
+      <geometry>
+        <box size="0.01 0.038268 3.3" />
+      </geometry>
+      <origin xyz="1.95 -0.03182 -0.03182" rpy="-1.5708 0.7854 -1.5708" />
+    </collision>
+  </link>
+  <link name="ee_link">
+    <inertial>
+      <mass value="0.001" />
+      <inertia ixx="0.001" ixy="0" ixz="0" iyy="0.001" iyz="0" izz="0.001" />
+    </inertial>
+  </link>
+  <joint name="free_floating_drs_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="space_craft" />
+    <origin xyz="0 0 0" rpy="-0 1.5708 0" />
+    <axis xyz="0 0 1" />
+    <limit lower="0" upper="0" effort="0" velocity="0" />
+  </joint>
+  <joint name="drive1" type="revolute">
+    <parent link="space_craft" />
+    <child link="link1" />
+    <origin xyz="0 0 5.75" rpy="-0 -1.5708 0" />
+    <axis xyz="0 0 1" />
+    <limit lower="-1.5708" upper="1.5708" effort="10339" velocity="0.15195" />
+  </joint>
+  <joint name="drive2" type="revolute">
+    <parent link="link1" />
+    <child link="link2" />
+    <origin xyz="0 0 0" rpy="1.5708 -0 0" />
+    <axis xyz="0 0 1" />
+    <limit lower="-1.5708" upper="1.5708" effort="10337" velocity="0.15199" />
+  </joint>
+  <joint name="drive3" type="prismatic">
+    <parent link="link2" />
+    <child link="link33" />
+    <origin xyz="4.2 0 0" rpy="1.5708 0 1.5708" />
+    <axis xyz="0 0 1" />
+    <limit lower="0" upper="8.7" effort="1000.1" velocity="3.071" />
+  </joint>
+  <joint name="drive31" type="prismatic">
+    <parent link="link2" />
+    <child link="link31" />
+    <origin xyz="4.2 0 0" rpy="1.5708 0 1.5708" />
+    <axis xyz="0 0 1" />
+    <limit lower="0" upper="2.9" effort="1000.1" velocity="3.071" />
+  </joint>
+  <joint name="drive32" type="prismatic">
+    <parent link="link2" />
+    <child link="link32" />
+    <origin xyz="4.2 0 0" rpy="1.5708 0 1.5708" />
+    <axis xyz="0 0 1" />
+    <limit lower="0" upper="5.8" effort="1000.1" velocity="3.071" />
+  </joint>
+  <joint name="drive4" type="revolute">
+    <parent link="link33" />
+    <child link="link4" />
+    <origin xyz="0 0 0.3" rpy="1.5708 -0 0" />
+    <axis xyz="0 0 1" />
+    <limit lower="-3.1416" upper="3.1416" effort="1757.4" velocity="0.89393" />
+  </joint>
+  <joint name="drive5" type="revolute">
+    <parent link="link4" />
+    <child link="link5" />
+    <origin xyz="0 0 0" rpy="-1.5708 -6.1232e-17 1.5708" />
+    <axis xyz="0 0 1" />
+    <limit lower="-3.1416" upper="3.1416" effort="1756.9" velocity="0.89423" />
+  </joint>
+  <joint name="ee_joint" type="fixed">
+    <parent link="link5" />
+    <child link="ee_link" />
+    <origin xyz="3.6 0 0" rpy="1.5708 6.1232e-17 1.5708" />
+    <axis xyz="0 0 1" />
+    <limit lower="0" upper="0" effort="0" velocity="0" />
+  </joint>
+  <xacro:include filename="$(find drs_moveit)/urdf/control/gazebo_sim_ros2_control.urdf.xacro" />
+  <xacro:load_gazebo_sim_ros2_control_plugin />
+  <xacro:include filename="$(find drs_moveit)/urdf/control/drs_ros2_control.urdf.xacro" />
+  <xacro:drs_ros2_control />
+</robot>

@@ -43,6 +43,7 @@ share/python-wheels/
 *.egg
 MANIFEST
 data/
+.python-version
 
 # PyInstaller
 #  Usually these files are written by a python script from a template
@@ -392,10 +393,19 @@ pip-selfcheck.json
 
 # End of https://www.toptal.com/developers/gitignore/api/python,venv,django,pycharm
 
-# Данные
+# Data
 .vscode
 /temp
 /venv
 /*venv*
 !scripts/
 !*.sh
+
+# Local research documents and simulation output
+*.docx
+*.doc
+*.pptx
+*.ppt
+/Logs/
+/data/
+/generated/
