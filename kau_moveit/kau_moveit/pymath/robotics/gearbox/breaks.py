@@ -1,7 +1,6 @@
 """Расчёт тормозов."""
 
 from math import ceil, pi
-from typing import Type
 
 from ...materials import Material
 from ...materials.steels import Steel60C2
@@ -26,7 +25,7 @@ class Spring(LoggerHandler):
         width: float,
         original_gap: float,
         additional_gap: float,
-        material: Type[Material] = Steel60C2,
+        material: type[Material] = Steel60C2,
         adjustments_amount: int = 0,
     ) -> None:
         """Инициализировать модель пружины."""
@@ -58,7 +57,7 @@ class Spring(LoggerHandler):
         width: float,
         original_gap: float,
         additional_gap: float,
-        material: Type[Material] = Steel60C2,
+        material: type[Material] = Steel60C2,
         adjustments_amount: int = 0,
     ) -> 'Spring':
         """Получить параметры пружины по силе."""

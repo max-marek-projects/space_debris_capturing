@@ -2,7 +2,9 @@
 
 import csv
 import math
-from typing import Callable, overload
+import pathlib
+from collections.abc import Callable
+from typing import overload
 
 import numpy as np
 import sympy  # type: ignore[import-untyped]
@@ -26,7 +28,7 @@ class MatrixUtils:
         Returns:
             Матрица со считанными из файла данными.
         """
-        with open(filename, 'r', newline='') as file:
+        with pathlib.Path(filename).open('r', newline='') as file:
             reader = csv.reader(file)
             return np.array([[float(item) for item in row] for row in reader])
 
@@ -233,7 +235,7 @@ class T:
     ) -> NDArray[np.float64] | sympy.Matrix:
         """ПОлучить матрицу однородного преобразования из матрицы поворота."""
         T = sympy.eye(4) if isinstance(rotational, sympy.Matrix) else np.identity(4, dtype=rotational.dtype)
-        for i, value in zip(range(3), (x, y, z)):
+        for i, value in zip(range(3), (x, y, z), strict=False):
             T[i, 3] = value
         T[:3, :3] = rotational
         return T

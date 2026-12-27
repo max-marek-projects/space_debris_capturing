@@ -1,9 +1,7 @@
 """Универсальный функционал."""
 
-from typing import Optional
 
-
-def saturation(value: float, min_value: Optional[float] = None, max_value: Optional[float] = None) -> float:
+def saturation(value: float, min_value: float | None = None, max_value: float | None = None) -> float:
     """Обрезать максимальное и минимальное значение числа.
 
     Args:

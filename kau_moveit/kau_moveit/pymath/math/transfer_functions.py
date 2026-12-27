@@ -1,12 +1,13 @@
 """Моделирование математики работы системы."""
 
 import time
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from functools import reduce
 from itertools import zip_longest
 from math import isclose, log10
 from operator import add, mul
-from typing import Any, Callable, Literal, NamedTuple, Optional, Sequence, Union
+from typing import Any, Literal, NamedTuple, Union
 
 import matplotlib.pyplot as plt
 import matplotlib.ticker as plticker
@@ -53,8 +54,8 @@ class TransferFunction(ResponseModel):
     def __init__(
         self,
         K: float = 1,
-        numenator: list[float] = [1],
-        denominator: list[float] = [1],
+        numenator: list[float] | None = None,
+        denominator: list[float] | None = None,
         min_output: float | None = None,
         max_output: float | None = None,
     ) -> None:
@@ -66,6 +67,10 @@ class TransferFunction(ResponseModel):
             denominator: коэффициенты знаменателя.
             raw: передаточная функция черновая (не используется в расчётах).
         """
+        if denominator is None:
+            denominator = [1]
+        if numenator is None:
+            numenator = [1]
         super().__init__()
         # упрощение передаточной функции
         raw_n, raw_d = fraction(
@@ -86,9 +91,9 @@ class TransferFunction(ResponseModel):
         simple_num = [float(number) for number in Poly(raw_n, S).all_coeffs()[::-1]]
         simple_den = [float(number) for number in Poly(raw_d, S).all_coeffs()[::-1]]
         # сохранение передаточной функции
-        K_n = [a for a in simple_num if not isclose(a, 0.0)][0]
+        K_n = next(a for a in simple_num if not isclose(a, 0.0))
         self._numenator = [a / K_n for a in simple_num]
-        K_d = [b for b in simple_den if not isclose(b, 0.0)][0]
+        K_d = next(b for b in simple_den if not isclose(b, 0.0))
         self._denominator = [b / K_d for b in simple_den]
         self._K = K_n / K_d
         self.reset()
@@ -162,7 +167,7 @@ class TransferFunction(ResponseModel):
             )
             for i in range(max_num)
         ]
-        K_d_n = [a for a in d_num if a != 0][0]
+        K_d_n = next(a for a in d_num if a != 0)
         self._d_num = [a / K_d_n for a in d_num]
         max_den = len(self._denominator)
         koefs = PascalTriangle.get(max_den)
@@ -176,7 +181,7 @@ class TransferFunction(ResponseModel):
             )
             for i in range(max_den)
         ]
-        K_d_d = [b for b in d_den if b != 0][0]
+        K_d_d = next(b for b in d_den if b != 0)
         self._d_den = [b / K_d_d for b in d_den]
         self._K_d = K_d_n / K_d_d
 
@@ -403,7 +408,7 @@ class TransferFunction(ResponseModel):
     def get_bode_points(
         self,
         plot: bool = False,
-        ax: Optional[Axes] = None,
+        ax: Axes | None = None,
     ) -> tuple[list[int], list[float], list[float]]:
         """Получить координаты графика боде.
 
@@ -455,7 +460,7 @@ class TransferFunction(ResponseModel):
             ax.xaxis.set_major_locator(plticker.LogLocator(base=10))
             ax.set_title('Логарифмическая амплитудно-частотная характеристика')
             ax.plot(speeds, amplitudes)
-            for speed, amplitude in zip(speeds[1:-1], amplitudes[1:-1]):
+            for speed, amplitude in zip(speeds[1:-1], amplitudes[1:-1], strict=False):
                 ax.plot([speed, speed], [0, amplitude], 'o--', linewidth=0.5)
                 ax.annotate(f'{speed:0.2f}', (speed, 0), xytext=(speed, 5))
                 ax.plot([1, speed], [amplitude, amplitude], 'o--', linewidth=0.5)
@@ -599,20 +604,14 @@ class PID:
         возвращает float — сигнал управления u(t)
         """
         now = self.time_source()
-        if self._prev_time is None:
-            dt = 0.0
-        else:
-            dt = now - self._prev_time
+        dt = 0.0 if self._prev_time is None else now - self._prev_time
 
         # Интегральный вклад
         if dt > 0:
             self._integral += measurement * dt
 
         # Дифференциальный вклад
-        if dt > 0:
-            derivative = (measurement - self._prev_measure) / dt
-        else:
-            derivative = self._zero
+        derivative = (measurement - self._prev_measure) / dt if dt > 0 else self._zero
 
         # Сохранение для следующего шага
         self._prev_measure = measurement

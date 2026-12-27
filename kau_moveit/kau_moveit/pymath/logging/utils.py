@@ -1,7 +1,7 @@
 """Дополнительный функционал для логирования."""
 
+import pathlib
 from logging import FileHandler, Formatter, Logger, StreamHandler, getLogger
-from os import makedirs
 
 from . import config
 
@@ -22,7 +22,7 @@ def get_logger(name: str) -> Logger:
     handler.setFormatter(formatter)
     logger.addHandler(handler)
 
-    makedirs(config.LOGS_PATH, exist_ok=True)
+    pathlib.Path(config.LOGS_PATH).mkdir(exist_ok=True, parents=True)
 
     file_handler = FileHandler(config.LOGS_FILE_PATH)
     file_handler.setFormatter(formatter)

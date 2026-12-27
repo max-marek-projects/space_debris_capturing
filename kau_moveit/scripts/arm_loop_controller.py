@@ -7,34 +7,36 @@ Uses a single FollowJointTrajectory goal built from KAUSystem.
 :date: April 27, 2025
 """
 
+from typing import TYPE_CHECKING
+
 import numpy as np
 import rclpy
 
-# from control_msgs.action import FollowJointTrajectory  # type: ignore[import-untyped]
-# from control_msgs.action._follow_joint_trajectory import (  # type: ignore[import-untyped]
+# from control_msgs.action import FollowJointTrajectory
+# from control_msgs.action._follow_joint_trajectory import (
 #     FollowJointTrajectory_FeedbackMessage,
 # )
-from geometry_msgs.msg import PoseArray  # type: ignore[import-untyped]
-from matplotlib import pyplot as plt
-
-# from rclpy.action import ActionClient
-from rclpy.duration import Duration  # type: ignore[import-untyped]
-from rclpy.node import Node
-
-# from rclpy.task import Future
-from rclpy.time import Time
-
-# from trajectory_msgs.msg import JointTrajectoryPoint  # type: ignore[import-untyped]
-from sensor_msgs.msg import JointState  # type: ignore[import-untyped]
-from std_msgs.msg import Float64MultiArray  # type: ignore[import-untyped]
-from tf2_ros import Buffer, TransformListener  # type: ignore[import-untyped]
-
+from geometry_msgs.msg import PoseArray
 from kau_moveit.KAU import KAUSystem
 
 # from kau_moveit.KAU import config as KAU_config
 from kau_moveit.pymath import config
 from kau_moveit.pymath.math import PID, Integrator
 from kau_moveit.pymath.math.matrices import R, T, ensure_zeros
+from matplotlib import pyplot as plt
+
+# from rclpy.action import ActionClient
+from rclpy.duration import Duration
+from rclpy.node import Node
+
+# from rclpy.task import Future
+# from trajectory_msgs.msg import JointTrajectoryPoint
+from sensor_msgs.msg import JointState
+from std_msgs.msg import Float64MultiArray
+from tf2_ros import Buffer, TransformListener
+
+if TYPE_CHECKING:
+    from rclpy.time import Time
 
 
 class RealTimeTorqueController(Node):
@@ -49,7 +51,7 @@ class RealTimeTorqueController(Node):
         super().__init__('realtime_torque_controller')
         self.GLOBAL_PID.time_source = lambda: self.get_clock().now().nanoseconds * 1e-9
         self.get_logger().info(
-            f"Используется ли время симуляции? {self.get_parameter('use_sim_time').get_parameter_value().bool_value}",
+            f'Используется ли время симуляции? {self.get_parameter("use_sim_time").get_parameter_value().bool_value}',
         )
         # self.get_logger().info(f'Текущий путь: {os.getcwd()}')
 
@@ -85,7 +87,7 @@ class RealTimeTorqueController(Node):
             'velocity': np.zeros(len(self.effort_joints)),
             'acceleration': np.zeros(len(self.effort_joints)),
         }
-        self.current_timestamp: None | Time = None
+        self.current_timestamp: Time | None = None
 
         # Таймер управления
         self.control_timer = self.create_timer(
@@ -247,7 +249,9 @@ class RealTimeTorqueController(Node):
         )
         actual_T = manip_T @ actual_rel_T
 
-        ee_position = np.array([d - a for d, a in zip(desired_T[:3, 3], actual_T[:3, 3])], dtype=np.float64)
+        ee_position = np.array(
+            [d - a for d, a in zip(desired_T[:3, 3], actual_T[:3, 3], strict=False)], dtype=np.float64
+        )
         distance = np.linalg.norm(ee_position)
         # # if self.stage == 0 and distance < 0.5:
         # #     self.stage = 1
@@ -341,7 +345,7 @@ class RealTimeTorqueController(Node):
 
     def plot_results(self) -> None:
         """Рисуем кривые для каждого привода и для ошибок положения и ориентации ЭО."""
-        fig, axes = plt.subplots(
+        _fig, axes = plt.subplots(
             self.system.manipulator.DoF + 2,
             1,
             figsize=(8, 2 * (self.system.manipulator.DoF + 2)),
@@ -362,7 +366,7 @@ class RealTimeTorqueController(Node):
             ax.grid(True)
 
         axp = axes[-2]
-        xe, ye, ze = zip(*self.ee_positions)
+        xe, ye, ze = zip(*self.ee_positions, strict=False)
         time_data_length = len(self.time_data)
         axp.plot(self.time_data, xe[:time_data_length], label='dX')
         axp.plot(self.time_data, ye[:time_data_length], label='dY')
@@ -372,7 +376,7 @@ class RealTimeTorqueController(Node):
         axp.grid(True)
 
         axd = axes[-1]
-        dx, dy, dz = zip(*self.ee_dir_vectors)
+        dx, dy, dz = zip(*self.ee_dir_vectors, strict=False)
         axd.plot(self.time_data, dx[:time_data_length], label='da_x')
         axd.plot(self.time_data, dy[:time_data_length], label='da_y')
         axd.plot(self.time_data, dz[:time_data_length], label='da_z')

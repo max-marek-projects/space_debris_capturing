@@ -8,13 +8,13 @@ from .transfer_functions import PID, Integrator, TransferFunction
 from .utils import get_tensor
 
 __all__ = (
-    'TransferFunction',
     'PID',
-    'Integrator',
-    'PascalTriangle',
-    'saturation',
     'Backlash',
-    'Polinomial',
-    'get_tensor',
+    'Integrator',
     'MatrixUtils',
+    'PascalTriangle',
+    'Polinomial',
+    'TransferFunction',
+    'get_tensor',
+    'saturation',
 )

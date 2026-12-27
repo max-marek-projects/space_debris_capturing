@@ -1,12 +1,11 @@
 """Звено в URDF."""
 
 from dataclasses import dataclass, field
-from typing import final
+from typing import Unpack, final
 from xml.etree.ElementTree import Element
 
 import numpy as np
 from numpy.typing import NDArray
-from typing_extensions import Unpack
 
 from .basic import Origin, URDFBasic
 from .geometry import Geometry

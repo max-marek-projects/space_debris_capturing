@@ -1,10 +1,8 @@
 """Обработка приводов в URDF."""
 
 from dataclasses import dataclass, field
-from typing import Any, final
+from typing import Any, Literal, Unpack, final
 from xml.etree.ElementTree import Element
-
-from typing_extensions import Literal, Unpack
 
 from .basic import Origin, URDFBasic
 from .types import UrdfTypesParams
@@ -68,10 +66,10 @@ class Joint(URDFBasic):
                     Element(
                         'limit',
                         (
-                            dict(
-                                lower=f'{limit_source.boarders[0] * limit_coeff:.5g}',
-                                upper=f'{limit_source.boarders[1] * limit_coeff:.5g}',
-                            )
+                            {
+                                'lower': f'{limit_source.boarders[0] * limit_coeff:.5g}',
+                                'upper': f'{limit_source.boarders[1] * limit_coeff:.5g}',
+                            }
                             if limit_source.boarders
                             else {}
                         ),
@@ -79,7 +77,7 @@ class Joint(URDFBasic):
                         velocity=f'{(limit_source.max_speed or 0 * limit_coeff):.5g}',
                     ),
                 ]
-                if not self.type == 'fixed'
+                if self.type != 'fixed'
                 else []
             )
         )

@@ -1,9 +1,10 @@
 """Моделирование манипулятора."""
 
+from collections.abc import Callable, Iterable
 from functools import reduce
 from itertools import product
 from operator import add, matmul
-from typing import Any, Callable, Iterable
+from typing import Any
 
 import numpy as np
 from matplotlib import pyplot as plt
@@ -62,7 +63,7 @@ class Manipulator(LoggerHandler):
         self._q: tuple[float, ...] = q_initial if q_initial is not None else tuple([0] * self._DoF)
         ee_link = Link('ee_link')
         ee_joint = Drive('ee_joint', parent=self.links[-1], child=ee_link, type='fixed')
-        self._urdf_drives = tuple([*drives] + [ee_joint])
+        self._urdf_drives = (*drives, ee_joint)
         self._urdf_links = tuple([drive.child for drive in drives if drive.child] + [ee_link])
         self._update()
 
@@ -91,7 +92,7 @@ class Manipulator(LoggerHandler):
     @property
     def q(self) -> tuple[float, ...]:
         """координаты приводов манипулятора."""
-        return tuple([q for q, drive in zip(self._q, self._drives) if not drive.depends_on])
+        return tuple([q for q, drive in zip(self._q, self._drives, strict=False) if not drive.depends_on])
 
     @q.setter
     def q(self, value: tuple[float, ...]) -> None:
@@ -159,7 +160,9 @@ class Manipulator(LoggerHandler):
         self._rotation_matrices = np.array(
             [
                 (R.rotz(drive.is_rotational * q) @ initial_rotation_matrix)
-                for q, drive, initial_rotation_matrix in zip(self._q, self._drives, self._initial_rotation_matrices)
+                for q, drive, initial_rotation_matrix in zip(
+                    self._q, self._drives, self._initial_rotation_matrices, strict=False
+                )
             ],
         )
         ensure_zeros(self._rotation_matrices)
@@ -254,7 +257,7 @@ class Manipulator(LoggerHandler):
             [
                 (self._base_rotation_matrices[i - 1] if i > 0 else np.identity(3))
                 @ self._links[i].inertia_tensor
-                @ np.linalg.inv((self._base_rotation_matrices[i - 1] if i > 0 else np.identity(3)))
+                @ np.linalg.inv(self._base_rotation_matrices[i - 1] if i > 0 else np.identity(3))
                 for i in range(self._DoF)
             ],
         )
@@ -408,7 +411,7 @@ class Manipulator(LoggerHandler):
             @ T.trotx(link.angles[0])
             @ T.troty(link.angles[1])
             @ T.trotz(link.angles[2])
-            for link, q, drive in zip(self._links, self._q, self._drives)
+            for link, q, drive in zip(self._links, self._q, self._drives, strict=False)
         ]
 
     @property
@@ -432,7 +435,10 @@ class Manipulator(LoggerHandler):
 
     @property
     def _graph_position(self) -> list[list[float]]:
-        return [list(dim) for dim in zip(*[list(fkine_drive[0:3, 3].transpose()) for fkine_drive in self.fkine_drives])]
+        return [
+            list(dim)
+            for dim in zip(*[list(fkine_drive[0:3, 3].transpose()) for fkine_drive in self.fkine_drives], strict=False)
+        ]
 
     def plot_position(self, ax: Axes3D | None = None) -> tuple[Axes3D, Line3D]:
         """Вывести положение манипулятора на график.
@@ -471,7 +477,7 @@ class Manipulator(LoggerHandler):
             self.plot_position(ax)
             final_positions.append(self.fkine[0:3, 3].transpose())
         ax.plot(
-            *[list(dim) for dim in zip(*final_positions)],
+            *[list(dim) for dim in zip(*final_positions, strict=False)],
             'o--',
             linewidth=1,
             markersize=2,
@@ -582,7 +588,7 @@ class Manipulator(LoggerHandler):
         for column_number, variables in enumerate(
             (('x_x', 'x_y', 'x_z'), ('y_x', 'y_y', 'y_z'), ('z_x', 'z_y', 'z_z'), ('x', 'y', 'z')),
         ):
-            for variable, equation in zip(variables, fkine_equations[:, column_number]):
+            for variable, equation in zip(variables, fkine_equations[:, column_number], strict=False):
                 self.logger.info(f'{variable} =\n{pretty(equation)}')
         return fkine_equations
 
@@ -594,7 +600,7 @@ class Manipulator(LoggerHandler):
         for column_number, variables in enumerate(
             (('x_x', 'x_y', 'x_z'), ('y_x', 'y_y', 'y_z'), ('z_x', 'z_y', 'z_z'), ('x', 'y', 'z')),
         ):
-            for variable, equation in zip(variables, fkine_equations[:, column_number]):
+            for variable, equation in zip(variables, fkine_equations[:, column_number], strict=False):
                 for q_i in q:
                     jacobian_equation = diff(equation, q_i).simplify()
                     self.logger.info(f'd {variable} / d {q_i} = \n{pretty(jacobian_equation)}')

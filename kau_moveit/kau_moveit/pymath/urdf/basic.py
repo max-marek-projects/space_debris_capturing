@@ -2,13 +2,13 @@
 
 import xml.etree.ElementTree as ET
 from abc import ABC, abstractmethod
+from collections.abc import Iterator
 from dataclasses import dataclass
-from typing import Iterator, final
+from typing import Self, Unpack, final
 from xml.etree.ElementTree import Element, ElementTree
 
 import numpy as np
 from numpy.typing import NDArray
-from typing_extensions import Self, Unpack
 
 from kau_moveit.pymath.math.matrices import R, T
 
@@ -111,5 +111,4 @@ class Origin(PositionBasic):
 
     def __iter__(self) -> Iterator:
         """Проитерировать параметры положения."""
-        for param in [self.x, self.y, self.z, self.roll, self.pitch, self.yaw]:
-            yield param
+        yield from [self.x, self.y, self.z, self.roll, self.pitch, self.yaw]

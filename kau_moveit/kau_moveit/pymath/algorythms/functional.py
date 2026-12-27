@@ -1,12 +1,12 @@
 """Функционал, используемый в алгоритмах."""
 
 from abc import abstractmethod
-from typing import Generic, TypeVar
+from typing import TypeVar
 
 FunctionalInput = TypeVar('FunctionalInput')
 
 
-class Functional(Generic[FunctionalInput]):
+class Functional[FunctionalInput]:
     """Функционал для работы алгоритма."""
 
     def __init__(self) -> None:

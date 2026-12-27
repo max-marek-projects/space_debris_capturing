@@ -1,9 +1,10 @@
 """Моделирование системы космический аппарат-манипулятор-ступень."""
 
 import csv
-import os
+import pathlib
+from collections.abc import Sequence
 from math import asin, atan, ceil, cos, pi, sin
-from typing import Literal, Sequence, TypeGuard
+from typing import Literal, TypeGuard
 
 import numpy as np
 from matplotlib import pyplot as plt
@@ -74,7 +75,7 @@ class KAUSystem(LoggerHandler):
 
     def get_drives_coords(self, use_cached: bool = False, plot: bool = False) -> None:
         """Получить координаты приводов."""
-        os.makedirs(Paths.COORDS, exist_ok=True)
+        pathlib.Path(Paths.COORDS).mkdir(exist_ok=True, parents=True)
         coords_paths = [
             f'{Paths.COORDS}/{Paths.COORDS_FILENAME.format(i=i, steps=self.STEPS_AMOUNT)}'
             for i in range(self.manipulator.DoF)
@@ -92,7 +93,7 @@ class KAUSystem(LoggerHandler):
         times_path = f'{Paths.COORDS}/{Paths.TIMES}'
         self.dt = Times.CAPTURE / self.STEPS_AMOUNT
         if use_cached and all(
-            os.path.exists(path)
+            pathlib.Path(path).exists()
             for path in [
                 *coords_paths,
                 *speeds_paths,
@@ -113,7 +114,6 @@ class KAUSystem(LoggerHandler):
             self.times = MatrixUtils.from_file(times_path)[0]
             self.stage_angles = MatrixUtils.from_file(stage_angles_path)
         else:
-
             phi0 = (Times.CAPTURE - Times.POSITIONING) * StageData.SPEED
 
             def phi(t: float) -> float:
@@ -174,29 +174,28 @@ class KAUSystem(LoggerHandler):
                 q2.stage_angle = al_i
                 q3 = QTranslational(
                     get_initial_position=lambda al_st: (
-                        ((S - R0 * cos(phi0)) / (cos(q1.initial_position) * cos(q2.initial_position)) - L1_MIN - L2_MAX)
+                        (S - R0 * cos(phi0)) / (cos(q1.initial_position) * cos(q2.initial_position)) - L1_MIN - L2_MAX
                     ),
                     get_aligned_position=lambda al_st: (
-                        (
-                            (S - R_alignment * cos(phi_alignment))
-                            / (cos(q1.aligned_position) * cos(q2.aligned_position))
-                            - L1_MIN
-                        )
+                        (S - R_alignment * cos(phi_alignment)) / (cos(q1.aligned_position) * cos(q2.aligned_position))
+                        - L1_MIN
                     ),
                     final_position=self.manipulator.drives[2].boarders[1],
                 )
                 q3.stage_angle = al_i
                 q4 = QWrist(
                     get_initial_position=lambda al_st: q2.initial_position,
-                    get_aligned_position=lambda al_st: q2.aligned_position
-                    + atan(
-                        R_alignment
-                        * sin(phi_alignment)
-                        * sin(al_st)
-                        / (
-                            S * cos(q1.aligned_position)
-                            - (S - R_alignment * cos(phi_alignment)) / cos(q1.aligned_position)
-                        ),
+                    get_aligned_position=lambda al_st: (
+                        q2.aligned_position
+                        + atan(
+                            R_alignment
+                            * sin(phi_alignment)
+                            * sin(al_st)
+                            / (
+                                S * cos(q1.aligned_position)
+                                - (S - R_alignment * cos(phi_alignment)) / cos(q1.aligned_position)
+                            ),
+                        )
                     ),
                 )
                 q4.stage_angle = al_i
@@ -307,7 +306,7 @@ class KAUSystem(LoggerHandler):
         """Рассчитать мощности двигателей в каждой заданной точке."""
         if not hasattr(self, 'drives_coords'):
             raise RequiredActionNotPerformedError('Сначала необходимо выполнить расчёт приводов')
-        os.makedirs(Paths.COORDS, exist_ok=True)
+        pathlib.Path(Paths.COORDS).mkdir(exist_ok=True, parents=True)
         inertia_paths = [
             f'{Paths.COORDS}/{Paths.INERTIA_FILENAME.format(i=i, steps=self.STEPS_AMOUNT)}'
             for i in range(self.manipulator.DoF)
@@ -320,7 +319,7 @@ class KAUSystem(LoggerHandler):
             f'{Paths.COORDS}/{Paths.POWER_FILENAME.format(i=i, steps=self.STEPS_AMOUNT)}'
             for i in range(self.manipulator.DoF)
         ]
-        if use_cached and all(os.path.exists(path) for path in [*inertia_paths, *load_paths, *power_paths]):
+        if use_cached and all(pathlib.Path(path).exists() for path in [*inertia_paths, *load_paths, *power_paths]):
             self.drives_inertia = []
             self.drives_loads = []
             self.drives_powers = []
@@ -356,7 +355,9 @@ class KAUSystem(LoggerHandler):
                     forces = inertia_matrix @ accelerations + self.manipulator.get_coriolis_matrix(self.dt) @ speeds
                     powers = [
                         force * (speed + Motor.Defaults.T_EM * acceleration) / Motor.Defaults.EFFICIENCY
-                        for force, speed, acceleration in zip(forces[:, 0], speeds[:, 0], accelerations[:, 0])
+                        for force, speed, acceleration in zip(
+                            forces[:, 0], speeds[:, 0], accelerations[:, 0], strict=False
+                        )
                     ]
                     for drive_number in range(self.manipulator.DoF):
                         self.drives_inertia[drive_number][al_index, t_index] = inertia_diagonal[drive_number]
@@ -440,10 +441,11 @@ class KAUSystem(LoggerHandler):
         min_ratio: float = 1.2,
     ) -> None:
         """Выбрать двигатели."""
-        if use_cached and os.path.exists(Paths.SELECTED_DRIVES):
+        if use_cached and pathlib.Path(Paths.SELECTED_DRIVES).exists():
             for drive, motor in zip(
                 self.manipulator.drives,
                 KUBOMotor.from_file(Paths.SELECTED_DRIVES),
+                strict=False,
             ):
                 drive.motor = motor
             for drive_number, drive in enumerate(self.manipulator.drives):
@@ -489,8 +491,8 @@ class KAUSystem(LoggerHandler):
                     for index, original_drive in enumerate(self.manipulator.drives)
                 ],
             )
-        os.makedirs(os.path.dirname(Paths.SELECTED_DRIVES), exist_ok=True)
-        with open(Paths.SELECTED_DRIVES, 'w') as file:
+        pathlib.Path(pathlib.Path(Paths.SELECTED_DRIVES).parent).mkdir(exist_ok=True, parents=True)
+        with pathlib.Path(Paths.SELECTED_DRIVES).open('w') as file:
             file.write('\n'.join([motor.motor.file_line for motor in self.manipulator.drives]))
 
     def apply_corrections(
@@ -515,12 +517,12 @@ class KAUSystem(LoggerHandler):
         max_accelerations = []
         if not self._check_drives(self.manipulator.drives):
             raise Exception('Не найдены двигатели')
-        if any(use_cached_values) and os.path.exists(Paths.SELECTED_CORRECTIONS):
-            with open(Paths.SELECTED_CORRECTIONS) as file:
+        if any(use_cached_values) and pathlib.Path(Paths.SELECTED_CORRECTIONS).exists():
+            with pathlib.Path(Paths.SELECTED_CORRECTIONS).open() as file:
                 corrections_data = [[float(element) for element in line] for line in csv.reader(file)]
             serials: list[TransferFunction] = []
             parallels: list[TransferFunction] = []
-            for drive, (Ks, Ts1, Ts2, Kz, Tz) in zip(self.manipulator.drives, corrections_data):
+            for drive, (Ks, Ts1, Ts2, Kz, Tz) in zip(self.manipulator.drives, corrections_data, strict=False):
                 serials.append(TransferFunction(K=Ks, numenator=[1, Ts1], denominator=[1, Ts2]))
                 parallels.append(TransferFunction(K=Kz, denominator=[1, 2 * Tz, Tz**2]))
         for drive_number, drive in enumerate(self.manipulator.drives):
@@ -705,8 +707,8 @@ class KAUSystem(LoggerHandler):
                     plot=plot,
                 )
                 drive.linear.bode()
-        os.makedirs(os.path.dirname(Paths.SELECTED_CORRECTIONS), exist_ok=True)
-        with open(Paths.SELECTED_CORRECTIONS, 'w') as file:
+        pathlib.Path(pathlib.Path(Paths.SELECTED_CORRECTIONS).parent).mkdir(exist_ok=True, parents=True)
+        with pathlib.Path(Paths.SELECTED_CORRECTIONS).open('w') as file:
             file.write(
                 '\n'.join(
                     [

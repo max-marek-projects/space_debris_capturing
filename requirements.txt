@@ -1,7 +1,0 @@
-pyyaml
-jinja2
-typeguard
-lark
-matplotlib
-spatialmath-python
-sympy

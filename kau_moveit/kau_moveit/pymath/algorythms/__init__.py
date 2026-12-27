@@ -4,4 +4,4 @@ from .functional import Functional
 from .genetic import Genetic
 from .gradient import GradientDescent
 
-__all__ = ('Genetic', 'GradientDescent', 'Functional')
+__all__ = ('Functional', 'Genetic', 'GradientDescent')

@@ -2,7 +2,7 @@
 
 from functools import cached_property
 from math import cos, isclose, pi, sin, tan
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, Self
 
 from ...utils import LoggerHandler
 from . import config as cfg
@@ -19,7 +19,7 @@ class PartsContact(LoggerHandler):
     _instances: dict[tuple['Part', 'Part'], 'PartsContact'] = {}
     _initialized = False
 
-    def __new__(cls, first_element: 'Part', second_part: 'Part') -> 'PartsContact':
+    def __new__(cls, first_element: 'Part', second_part: 'Part') -> Self:
         """Создание нового объекта класса соединения."""
         parts = (first_element, second_part)
         if not cls._instances.get(parts):
@@ -122,28 +122,28 @@ class GearsContact(PartsContact):
     @property
     def Ks(self) -> float:
         """Получить коэффициент фазовой компенсации минимальной погрешности."""
-        return list(filter(lambda key_value: self.teeth_ratio < key_value[0], cfg.Tables.KS.items()))[0][1]
+        return next(filter(lambda key_value: self.teeth_ratio < key_value[0], cfg.Tables.KS.items()))[1]
 
     @property
     def K(self) -> float:
         """Получить коэффициент фазовой компенсации максимальной погрешности."""
-        return list(filter(lambda key_value: self.teeth_ratio < key_value[0], cfg.Tables.K.items()))[0][1]
+        return next(filter(lambda key_value: self.teeth_ratio < key_value[0], cfg.Tables.K.items()))[1]
 
     @property
     def jn_min(self) -> float:
         """Получить минимальное значение гарантированного бокового зазора."""
         distance = self.distance
-        return list(
-            filter(lambda key_value: distance < key_value[0], cfg.Tables.JN_MIN[self.parts[0].precision].items()),
-        )[0][1]
+        return next(
+            filter(lambda key_value: distance < key_value[0], cfg.Tables.JN_MIN[self.parts[0].precision].items())
+        )[1]
 
     @property
     def f_a(self) -> float:
         """Допуск на отношение межосевого расстояния."""
         distance = self.distance
-        return list(
-            filter(lambda key_value: distance < key_value[0], cfg.Tables.F_A[self.parts[0].precision].items()),
-        )[0][1]
+        return next(filter(lambda key_value: distance < key_value[0], cfg.Tables.F_A[self.parts[0].precision].items()))[
+            1
+        ]
 
     @property
     def distance(self) -> float:
@@ -367,7 +367,7 @@ class GearsContact(PartsContact):
     @property
     def radial_force(self) -> float:
         """Получить радиальную силу."""
-        gear = [part for part in self.parts if not isclose(part.max_torque, 0)][0]
+        gear = next(part for part in self.parts if not isclose(part.max_torque, 0))
         return 2 * gear.max_torque / (len(gear.contacts) * gear.diameter / 1000) * self.Constants.LOADS_DISTRIBUTION
 
     @property

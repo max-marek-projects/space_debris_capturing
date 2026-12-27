@@ -1,10 +1,11 @@
 """Универсальный функционал для моделей."""
 
 from abc import ABC, abstractmethod
+from collections.abc import Callable, Sequence
 from functools import wraps
 from math import ceil
 from time import time
-from typing import Callable, Optional, ParamSpec, Sequence, TypeVar
+from typing import ParamSpec, TypeVar
 
 import numpy as np
 from matplotlib import pyplot as plt
@@ -46,11 +47,11 @@ class ResponseModel(LoggerHandler, ABC):
         value_name: str = 'x(t)',
         title: str = '1(t)',
         plot: bool = False,
-        ax: Optional[plt.Axes] = None,
+        ax: plt.Axes | None = None,
     ) -> tuple[
         NDArray[np.float64],
         NDArray[np.float64],
-        Optional[float],
+        float | None,
     ]:
         """Отправить на передаточную функцию ступенчатое воздействие.
 
@@ -67,10 +68,10 @@ class ResponseModel(LoggerHandler, ABC):
         try:
             settling_time_index = list(
                 filter(
-                    lambda index: output[index - 1] / final_value - 1.05 > 0
-                    and output[index + 1] / final_value - 1.05 < 0
-                    or output[index - 1] / final_value - 0.95 < 0
-                    and output[index + 1] / final_value - 0.95 > 0,
+                    lambda index: (
+                        (output[index - 1] / final_value - 1.05 > 0 and output[index + 1] / final_value - 1.05 < 0)
+                        or (output[index - 1] / final_value - 0.95 < 0 and output[index + 1] / final_value - 0.95 > 0)
+                    ),
                     output_indices[:-1],
                 ),
             )[-1]
@@ -96,7 +97,7 @@ class ResponseModel(LoggerHandler, ABC):
                     (settling_time, output[settling_time_index]),
                     xytext=(20, -20),
                     textcoords='offset points',
-                    arrowprops=dict(arrowstyle='->'),
+                    arrowprops={'arrowstyle': '->'},
                 )
             ax.plot(
                 [max_value_time, max_value_time],
@@ -108,7 +109,7 @@ class ResponseModel(LoggerHandler, ABC):
                 (max_value_time, max_value),
                 xytext=(20, -20),
                 textcoords='offset points',
-                arrowprops=dict(arrowstyle='->'),
+                arrowprops={'arrowstyle': '->'},
             )
             ax.plot(
                 times[output_indices],
@@ -143,9 +144,9 @@ class ResponseModel(LoggerHandler, ABC):
         max_time: float = 10,
         value_name: str = 'x(t)',
         title: str = 'Реакция системы на воздействие',
-        boarders: Optional[dict[str, float]] = None,
+        boarders: dict[str, float] | None = None,
         plot: bool = False,
-        ax: Optional[plt.Axes] = None,
+        ax: plt.Axes | None = None,
     ) -> tuple[NDArray[np.float64], NDArray[np.float64]]:
         """Отправить на передаточную функцию ступенчатое воздействие.
 
@@ -200,7 +201,7 @@ ParamVar = ParamSpec('ParamVar')
 ReturnVar = TypeVar('ReturnVar')
 
 
-def timing(func: Callable[ParamVar, ReturnVar]) -> Callable[ParamVar, ReturnVar]:
+def timing[**ParamVar, ReturnVar](func: Callable[ParamVar, ReturnVar]) -> Callable[ParamVar, ReturnVar]:
     """Декоратор для измерения скорости работы.
 
     Args:

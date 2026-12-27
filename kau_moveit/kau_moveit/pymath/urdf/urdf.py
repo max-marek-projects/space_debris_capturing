@@ -3,10 +3,8 @@
 import xml.etree.ElementTree as ET
 from abc import ABC
 from dataclasses import dataclass, field
-from typing import final
+from typing import Unpack, final
 from xml.etree.ElementTree import Element, ElementTree
-
-from typing_extensions import Unpack
 
 from .basic import URDFBasic
 from .gazebo import Gazebo

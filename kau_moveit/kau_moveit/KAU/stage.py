@@ -1,7 +1,8 @@
 """Моделирование ступени."""
 
+from collections.abc import Callable, Iterable, Sequence
 from math import atan, cos, pi, sin, sqrt
-from typing import Any, Callable, Iterable, Optional, Sequence
+from typing import Any
 
 import numpy as np
 from matplotlib import pyplot as plt
@@ -156,13 +157,14 @@ class Stage:
                 0:3,
                 3,
             ]
-            for coords, new_coord in zip(nozzle_coords, vector):
+            for coords, new_coord in zip(nozzle_coords, vector, strict=False):
                 coords.append(new_coord)
         return [
-            [nozzle_coord, stage_coord] for nozzle_coord, stage_coord in zip(self.fkine[0:3, 3], self.position)
+            [nozzle_coord, stage_coord]
+            for nozzle_coord, stage_coord in zip(self.fkine[0:3, 3], self.position, strict=False)
         ], nozzle_coords
 
-    def plot_position(self, ax: Optional[Axes3D] = None) -> tuple[Axes3D, Sequence[Line3D]]:
+    def plot_position(self, ax: Axes3D | None = None) -> tuple[Axes3D, Sequence[Line3D]]:
         """Вывести положение ступени в заданный момент времени.
 
         Args:
@@ -187,7 +189,7 @@ class Stage:
         )[0]
         return ax, [stage_line, nozzle_line]
 
-    def plot_trajectory(self, angles: Iterable[float], ax: Optional[Axes3D] = None) -> Axes3D:
+    def plot_trajectory(self, angles: Iterable[float], ax: Axes3D | None = None) -> Axes3D:
         """Вывести траекторию ступени из заданных положений.
 
         Args:
@@ -203,7 +205,7 @@ class Stage:
             self.plot_position(ax)
             final_positions.append(self.fkine[0:3, 3].transpose())
         ax.plot(
-            *[list(dim) for dim in zip(*final_positions)],
+            *[list(dim) for dim in zip(*final_positions, strict=False)],
             'o--',
             linewidth=1,
             markersize=2,
@@ -242,7 +244,7 @@ class Stage:
     def plot_animation(
         self,
         angles: Sequence[float],
-        fig_axes: Optional[tuple[Figure, Axes3D]] = None,
+        fig_axes: tuple[Figure, Axes3D] | None = None,
     ) -> tuple[Figure, Axes3D, FuncAnimation]:
         """Вывести анимацию движения ступени.
 

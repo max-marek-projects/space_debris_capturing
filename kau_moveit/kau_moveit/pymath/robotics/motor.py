@@ -1,8 +1,10 @@
 """Моделирование БДПТ."""
 
 import csv
+import pathlib
+from collections.abc import Iterable, Sequence
 from math import inf, pi, sqrt
-from typing import Iterable, Literal, Optional, Sequence
+from typing import Literal
 
 import numpy as np
 from matplotlib import pyplot as plt
@@ -204,7 +206,7 @@ class Motor(ResponseModel):
         for i_item in i:
             self.gearbox.i = i_item
             max_torque, max_voltage, max_speed = 0.0, 0.0, 0.0
-            for torque, acceleration, speed in zip(torques, accelerations, speeds):
+            for torque, acceleration, speed in zip(torques, accelerations, speeds, strict=False):
                 current_max_torque, current_max_voltage, current_max_speed = self.get_max_values(
                     torque,
                     acceleration,
@@ -265,7 +267,7 @@ class Motor(ResponseModel):
 
             i1 = 0.0
             i2 = inf
-            for speed, acceleration, load in zip(speeds, accelerations, loads):
+            for speed, acceleration, load in zip(speeds, accelerations, loads, strict=False):
                 # получить границы из условия по моменту в текущей точке
                 i1m_j, i2m_j = self.gear_ratio_torque_boarders(load, acceleration)
                 if i1m_j > i1:
@@ -375,7 +377,7 @@ class Motor(ResponseModel):
     def get_bode_points(
         self,
         plot: bool = False,
-        ax: Optional[Axes] = None,
+        ax: Axes | None = None,
     ) -> tuple[list[int], list[float], list[float]]:
         """Получить точки графика ЛАЧХ."""
         tf = self.linear_transfer_function * Integrator() ** 2
@@ -467,7 +469,7 @@ class KUBOMotor(Motor):
         Returns:
             Список сформированных двигателей.
         """
-        with open(filename, 'r', newline='') as file:
+        with pathlib.Path(filename).open('r', newline='') as file:
             reader = csv.reader(file)
             return [KUBOMotor(line.pop(0), *[float(item) for item in line]) for line in reader]
 
@@ -477,5 +479,5 @@ class KUBOMotor(Motor):
         return (
             f'{self.name},{self.P_n},{self.M_n},{self.M_s},{self.w_n / RADPS_IN_RPM},'
             f'{self.I_n},{self.U_n},{self.K_m},{self.K_w * 100 * pi / 3},{self.K_p},{self.R_a},'
-            f'{self.L_a * 10 ** 3},{self.KPD * 100},{self.J * 10 ** 4}'
+            f'{self.L_a * 10**3},{self.KPD * 100},{self.J * 10**4}'
         )

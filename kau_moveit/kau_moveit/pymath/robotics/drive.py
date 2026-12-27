@@ -1,13 +1,14 @@
 """Моделирование привода."""
 
 import csv
+import pathlib
+from collections.abc import Callable, Iterable, Sequence
 from functools import reduce
 from math import log10, sin
-from typing import TYPE_CHECKING, Callable, Iterable, Literal, Optional, Sequence
+from typing import TYPE_CHECKING, Literal, Optional
 
 import numpy as np
 from matplotlib import pyplot as plt
-from matplotlib.pyplot import Axes
 
 from ..algorythms import Functional, GradientDescent
 from ..exceptions import WrongArgumentValueError
@@ -20,6 +21,8 @@ from .exceptions import MotorNoTransferFunctionoundError
 from .motor import KUBOMotor, Motor
 
 if TYPE_CHECKING:
+    from matplotlib.pyplot import Axes
+
     from .manipulator.links import Link
 
 
@@ -205,7 +208,7 @@ class Drive(ResponseModel):
         loads: Sequence[float],
         L_sm: float = 1,
         L_mm: float = 2.8,
-        min_power: Optional[float] = None,
+        min_power: float | None = None,
         min_ratio: float = 1.2,
     ) -> tuple[float, float]:
         """Получить двигатель из требуемого набор мощностей.
@@ -226,7 +229,7 @@ class Drive(ResponseModel):
         Pdn2_5 = (0.641 * P_max, P_max)
         Req_power = min_power if min_power is not None else Pdn2_5[0]
         logger.info(f'Требуется мощность {Req_power} Вт')
-        with open(KUBOMotor.FILEPATH, 'r') as file:
+        with pathlib.Path(KUBOMotor.FILEPATH).open('r') as file:
             data = csv.reader(file)
             next(data)
             for name, P_n, *other_items in data:
@@ -300,7 +303,7 @@ class Drive(ResponseModel):
             plot: вывести график полученных расчётов.
             use_cached: использовать кэшированные значения.
         """
-        ax: Optional[Axes] = None
+        ax: Axes | None = None
         if plot:
             fig = plt.figure()
             ax = fig.add_subplot()
@@ -309,7 +312,7 @@ class Drive(ResponseModel):
 
         original_tf = self.motor.linear_transfer_function * Integrator() ** 2
         self.logger.info(f'Исходная передаточная функция:\n{original_tf}')
-        original_inclines, original_speeds, original_amplitudes = original_tf.get_bode_points(plot=plot, ax=ax)
+        original_inclines, _original_speeds, _original_amplitudes = original_tf.get_bode_points(plot=plot, ax=ax)
         Wr = 20 * log10(Ar / dynamic_error) + additional_db
         K_desired_db = Wr + log10(wr) * DB_PER_DECADE
         K_desired = 10 ** (K_desired_db / DB_PER_DECADE)
@@ -319,7 +322,7 @@ class Drive(ResponseModel):
             original_tf.denominator,
         )
         self.logger.info(f'Передаточная функция, поднятая по требованиям точности:\n{raised_tf}')
-        raised_inclines, raised_speeds, raised_amplitudes = raised_tf.get_bode_points(plot=plot, ax=ax)
+        _raised_inclines, raised_speeds, raised_amplitudes = raised_tf.get_bode_points(plot=plot, ax=ax)
         if ax:
             ax.plot([wr, wr], [0, Wr], 'o--')
             ax.annotate(
@@ -364,7 +367,7 @@ class Drive(ResponseModel):
         new_incline = incline - (-1)
         _, desired_tf = reduce(
             lambda a, b: (b[0], a[1] * TransferFunction(denominator=[1, 1 / b[1]]) ** (a[0] - b[0])),
-            zip(original_inclines[asymptote_number:], raised_speeds[asymptote_number:]),
+            zip(original_inclines[asymptote_number:], raised_speeds[asymptote_number:], strict=False),
             (
                 incline,
                 Integrator() ** -original_inclines[0]
@@ -381,7 +384,7 @@ class Drive(ResponseModel):
             ),
         )
         self.logger.info(f'Желаемая передаточная функция:\n{desired_tf}')
-        desired_inclines, desired_speeds, desired_amplitudes = desired_tf.get_bode_points(plot=plot, ax=ax)
+        _desired_inclines, _desired_speeds, _desired_amplitudes = desired_tf.get_bode_points(plot=plot, ax=ax)
         K_series = desired_tf.K / original_tf.K
         parallel_correction = (
             TransferFunction(K=10 ** (-(Wr - middle_incline * DB_PER_DECADE * log10(wr)) / (DB_PER_DECADE * K_series)))
@@ -392,7 +395,9 @@ class Drive(ResponseModel):
             ** ((-1) - middle_incline)
         )
         self.logger.info(f'Параллельная коррекция:\n{parallel_correction}')
-        parallel_inclines, parallel_speeds, parallel_amplitudes = parallel_correction.get_bode_points(plot=plot, ax=ax)
+        _parallel_inclines, _parallel_speeds, _parallel_amplitudes = parallel_correction.get_bode_points(
+            plot=plot, ax=ax
+        )
         self.parallel = parallel_correction * Integrator() ** 2
 
         inner_contour = self.motor.linear_transfer_function * parallel_correction
@@ -414,8 +419,8 @@ class Drive(ResponseModel):
 
     def apply_serial_correction(
         self,
-        tf_type: Optional[TransferFunction] = None,
-        custom_signal: Optional[Callable[[float], float]] = None,
+        tf_type: TransferFunction | None = None,
+        custom_signal: Callable[[float], float] | None = None,
         overshoot: float = 0.05,
         undershoot: float = 0.05,
         rise_time: float = 1,
@@ -510,7 +515,7 @@ class Drive(ResponseModel):
                     for text in ax.texts:
                         text.remove()
                 if not custom_signal:
-                    times, output, settling_time = self.drive.step(ax=ax, max_time=max_time, final_value=final_value)
+                    times, output, _settling_time = self.drive.step(ax=ax, max_time=max_time, final_value=final_value)
                 else:
                     times, output = self.drive.custom_signal(custom_signal, ax=ax, max_time=max_time)
                 plt.pause(0.0001)
@@ -519,7 +524,7 @@ class Drive(ResponseModel):
                         sum(
                             [
                                 obstacle.get_deep(current_time, current_output)
-                                for current_time, current_output in zip(times, output)
+                                for current_time, current_output in zip(times, output, strict=False)
                             ],
                         )
                         for obstacle in OBSTACLES

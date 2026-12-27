@@ -1,8 +1,8 @@
 """Генетический алгоритм."""
 
 import random
+from collections.abc import Callable
 from math import log2
-from typing import Callable
 
 import sympy.combinatorics.graycode as graycode  # type: ignore[import]
 
@@ -142,13 +142,14 @@ class Genetic(LoggerHandler):
         """
         child1: list[float] = []
         child2: list[float] = []
-        for parent1_item, parent2_item in zip(parent1, parent2):
+        for parent1_item, parent2_item in zip(parent1, parent2, strict=False):
             child1_gray: list[str] = []
             child2_gray: list[str] = []
             for child_gray in (child1_gray, child2_gray):
                 for parent1_symbol, parent2_symbol in zip(
                     self.get_gray(parent1_item, minimum),
                     self.get_gray(parent2_item, minimum),
+                    strict=False,
                 ):
                     if random.choice([True, False]):
                         child_gray.append(parent1_symbol)
@@ -164,11 +165,13 @@ class Genetic(LoggerHandler):
             'Произведено скрещивание:\n'
             + '\n'.join(
                 [
-                    f"{f'{{0: 0.{self.precision}f}}'.format(parent1_item)} + "
-                    f"{f'{{0: 0.{self.precision}f}}'.format(parent2_item)} -> "
-                    f"{f'{{0: 0.{self.precision}f}}'.format(child1_item)} + "
-                    f"{f'{{0: 0.{self.precision}f}}'.format(child2_item)}\n"
-                    for parent1_item, parent2_item, child1_item, child2_item in zip(parent1, parent2, child1, child2)
+                    f'{f"{{0: 0.{self.precision}f}}".format(parent1_item)} + '
+                    f'{f"{{0: 0.{self.precision}f}}".format(parent2_item)} -> '
+                    f'{f"{{0: 0.{self.precision}f}}".format(child1_item)} + '
+                    f'{f"{{0: 0.{self.precision}f}}".format(child2_item)}\n'
+                    for parent1_item, parent2_item, child1_item, child2_item in zip(
+                        parent1, parent2, child1, child2, strict=False
+                    )
                 ],
             ),
         )
@@ -191,7 +194,7 @@ class Genetic(LoggerHandler):
         """
         parent3 = []
         parent4 = []
-        for parent1_item, parent2_item, (minimum, maximum) in zip(parent1, parent2, self.boarders):
+        for parent1_item, parent2_item, (minimum, maximum) in zip(parent1, parent2, self.boarders, strict=False):
             parent3_item, parent4_item = self.element_coitus(
                 parent1_item,
                 parent2_item,

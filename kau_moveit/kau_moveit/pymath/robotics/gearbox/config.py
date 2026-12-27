@@ -287,7 +287,7 @@ class Tables:
             630: 125,
         },
     }
-    FF: dict[int, dict[float, int | None | dict[int, int | None]]] = {
+    FF: dict[int, dict[float, int | dict[int, int | None] | None]] = {
         5: {
             1: None,
             2: {

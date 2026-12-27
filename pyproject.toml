@@ -1,25 +1,95 @@
-[tool.black]
+[project]
+name = "space-debris-capturing"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "jinja2>=3.1.6",
+    "lark>=1.3.1",
+    "matplotlib>=3.11.2",
+    "pyyaml>=6.0.5",
+    "spatialmath-python>=1.1.19",
+    "sympy>=1.14.0",
+    "typeguard>=4.7.0",
+]
+
+[dependency-groups]
+build = ["setuptools>=84.2.1"]
+style = ["mypy>=2.5.0", "ruff>=0.17.8", "ty>=1.5.0"]
+dev = [{ include-group = "build" }, { include-group = "style" }]
+
+[tool.ruff]
 line-length = 120
-skip-string-normalization = true
+target-version = "py312"
+unsafe-fixes = true
+
+[tool.ruff.lint]
+preview = true
+select = [
+    # type annotations
+    "ANN", # simple type annotations
+    "PYI", # complex type annotations
+    # code style
+    "E",   # pycodestyle errors
+    "I",   # sort imports
+    "F",   # pyflakes errors
+    "COM", # commas
+    "Q",   # quotes
+    "T20", # print
+    "TRY", # try-except blocks
+    # simplification
+    "FA",  # future annotations
+    "C90", # complexity
+    "C4",  # comprehensions
+    "SIM", # simplify code
+    "TC",  # type checking block
+    # actualization
+    "UP", # update imports and code style according to python version
+    # documentation
+    "DOC", # docstring content
+    "D",   # docstring
+    # bugs or vulnerabilities
+    "B", # potential bugs
+    "S", # potential vulnerabilities
+    # library specific
+    "PTH", # use pathlib instead of os
+    "PD",  # pandas
+    "DTZ", # datetime
+    "PT",  # pytest
+    # namings
+    "N", # naming convention
+    # other
+    "RUF", # ruff special codes
+]
+fixable = ["ALL"]
+ignore = [
+    "missing-blank-line-after-last-docstring-section",
+    "missing-trailing-comma",
+    "raise-exception-with-message",
+    "bad-quotes-inline-string",
+    "avoidable-escaped-quote",
+]
+
+[tool.ruff.format]
+quote-style = "single"
+indent-style = "space"
+line-ending = "auto"
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**/*.py" = ["assert"]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 18
+
 
 [tool.mypy]
-python_version = '3.10'
-exclude = ['venv', 'temp', '.venv']
-explicit_package_bases = true
 disallow_untyped_defs = true
-
-[tool.isort]
-profile = 'black'
-line_length = 120
-
-[tool.flake8]
-ignore = ['W503', 'E704', 'E203']
-exclude = ['*venv/', 'env/', 'temp/']
-max-complexity = 20
-max-line-length = 120
-
-[tool.coverage.report]
-exclude_lines = [
-    'pragma: no cover',
-    'if TYPE_CHECKING:',
-    ]
+disallow_any_explicit = true
+disallow_untyped_decorators = true
+enable_error_code = ['deprecated']
+exclude = ["build/"]
+python_version = "3.12"

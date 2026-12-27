@@ -1,10 +1,8 @@
 """Обработка тега Gazebo в файлах URDF."""
 
 from dataclasses import dataclass
-from typing import final
+from typing import Unpack, final
 from xml.etree.ElementTree import Element
-
-from typing_extensions import Unpack
 
 from .basic import URDFBasic
 from .types import UrdfTypesParams

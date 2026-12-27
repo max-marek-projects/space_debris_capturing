@@ -2,7 +2,6 @@
 
 import sys
 from itertools import zip_longest
-from typing import Optional
 
 from ..math.discontinuities import saturation
 from ..utils import LoggerHandler
@@ -18,7 +17,7 @@ class GradientDescent(LoggerHandler):
     def __init__(
         self,
         func: Functional[list[float]],
-        boarders: list[tuple[Optional[float], Optional[float]]],
+        boarders: list[tuple[float | None, float | None]],
     ) -> None:
         """Иниаицлизировать обработчик градиентного спуска.
 

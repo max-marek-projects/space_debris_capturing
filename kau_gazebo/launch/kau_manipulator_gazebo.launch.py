@@ -17,8 +17,7 @@ from launch_ros.substitutions import FindPackageShare
 
 
 def generate_launch_description() -> LaunchDescription:
-    """
-    Generate a launch description for the Gazebo simulation.
+    """Generate a launch description for the Gazebo simulation.
 
     This function sets up all necessary parameters, paths, and nodes required to launch
     the Gazebo simulation with a robot. It handles:

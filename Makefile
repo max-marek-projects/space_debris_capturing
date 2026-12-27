@@ -1,9 +1,9 @@
 WORKDIR = .
 
-style:
-	isort $(WORKDIR)
-	black $(WORKDIR)
-	flake8 $(WORKDIR)
+lint-fix:
+	ruff format $(WORKDIR)
+	ruff check --fix $(WORKDIR)
+	ty check $(WORKDIR)
 	mypy $(WORKDIR)
 
 run:

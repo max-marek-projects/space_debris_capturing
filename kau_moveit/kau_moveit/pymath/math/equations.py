@@ -1,6 +1,6 @@
 """Моделирование уравнений."""
 
-from typing import Sequence
+from collections.abc import Sequence
 
 import numpy as np
 
@@ -52,9 +52,8 @@ class Polinomial:
             Созданный полином.
         """
         return cls(
-            [
-                coord
-                for coord in (
+            list(
+                (
                     np.linalg.inv(
                         np.array(
                             [
@@ -72,5 +71,5 @@ class Polinomial:
                     )
                     @ np.array([values]).transpose()
                 )[:, 0]
-            ],
+            ),
         )

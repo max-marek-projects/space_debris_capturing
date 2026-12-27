@@ -1,7 +1,6 @@
 """Обработка зубчатого колеса."""
 
 from math import cos, inf
-from typing import Optional, Type
 
 from matplotlib import pyplot as plt
 from matplotlib.patches import Polygon
@@ -20,11 +19,11 @@ from .shafts import GearShaftConnection, Shaft
 class Gear(Part):
     """Модель зубчатого колеса."""
 
-    module: Optional[float] = None
+    module: float | None = None
 
     def __init__(
         self,
-        material: Type[Material],
+        material: type[Material],
         teeth_amount: int = 0,
         max_torque: float = 0,
         max_speed: float = 0,
@@ -48,8 +47,8 @@ class Gear(Part):
         self.relative_width = relative_width
         self.internal_teeth = internal_teeth
         self.precision = precision
-        self.contacts: list['GearsContact'] = []
-        self._shaft_connection: Optional['GearShaftConnection'] = None
+        self.contacts: list[GearsContact] = []
+        self._shaft_connection: GearShaftConnection | None = None
         self.teeth_angle = teeth_angle
 
     @property
@@ -230,7 +229,7 @@ class Gear(Part):
     @property
     def Fp(self) -> float:
         """Получить допуск на накопленную погрешность шага."""
-        return list(filter(lambda key_value: self.diameter < key_value[0], cfg.Tables.FP[self.precision].items()))[0][1]
+        return next(filter(lambda key_value: self.diameter < key_value[0], cfg.Tables.FP[self.precision].items()))[1]
 
     @property
     def ff(self) -> float:
@@ -245,16 +244,16 @@ class Gear(Part):
                 raise GearboxCalculationFailedError('Модуль не был предварительно рассчитан')
             return self.module < key_value[0]
 
-        module_data: float | None | dict[int, int | None] = list(
-            filter(get_suitable_FF, cfg.Tables.FF[self.precision].items()),
-        )[0][1]
+        module_data: float | dict[int, int | None] | None = next(
+            filter(get_suitable_FF, cfg.Tables.FF[self.precision].items())
+        )[1]
         if not module_data:
             raise GearboxCalculationFailedError(
                 f'Не удалось получить коэффициент ff для зубчатого колеса с модулем {self.module}',
             )
         if isinstance(module_data, (float, int)):
             return module_data
-        diameter_data = list(filter(lambda key_value: self.diameter < key_value[0], module_data.items()))[0][1]
+        diameter_data = next(filter(lambda key_value: self.diameter < key_value[0], module_data.items()))[1]
         if not diameter_data:
             raise GearboxCalculationFailedError(
                 f'Не удалось получить коэффициент ff для зубчатого колеса с диаметром {self.diameter}',
@@ -270,11 +269,7 @@ class Gear(Part):
     def E_HS(self) -> float:
         """Получить наименьшее смещение исходного контура."""
         diameter = self.diameter
-        return list(
-            filter(lambda key_value: diameter < key_value[0], cfg.Tables.E_HS[self.precision].items()),
-        )[
-            0
-        ][1]
+        return next(filter(lambda key_value: diameter < key_value[0], cfg.Tables.E_HS[self.precision].items()))[1]
 
     @property
     def T_H(self) -> float:
@@ -287,17 +282,17 @@ class Gear(Part):
                 raise GearboxCalculationFailedError('Модуль не был предварительно рассчитан')
             return self.module < key_value[0]
 
-        module_data: dict[float, float | None] | None = list(
+        module_data: dict[float, float | None] | None = next(
             filter(
                 get_suitable_FR,
                 cfg.Tables.F_R[self.precision].items(),
-            ),
-        )[0][1]
+            )
+        )[1]
         if not module_data:
             raise GearboxCalculationFailedError(
                 f'Не удалось получить коэффициент ff для зубчатого колеса с модулем {self.module}',
             )
-        diameter_data = list(filter(lambda key_value: self.diameter < key_value[0], module_data.items()))[0][1]
+        diameter_data = next(filter(lambda key_value: self.diameter < key_value[0], module_data.items()))[1]
         if not diameter_data:
             raise GearboxCalculationFailedError(
                 f'Не удалось получить коэффициент ff для зубчатого колеса с диаметром {self.diameter}',
@@ -383,7 +378,7 @@ class Gear(Part):
         """
         return f'Зубчатое колесо, количество зубьев: {self.teeth_amount}, материал: {self.material.NAME}'
 
-    def plot(self, ax: Optional[Axes] = None, plot: bool = False, zero_position: tuple[float, float] = (0, 0)) -> None:
+    def plot(self, ax: Axes | None = None, plot: bool = False, zero_position: tuple[float, float] = (0, 0)) -> None:
         """Вывести изображение зубчатого колеса."""
         if not ax:
             fig = plt.figure()
@@ -429,8 +424,8 @@ class Gear(Part):
                 [0, 0],
             )
             if not self.shaft_connection.left:
-                upper_fill = list(map(lambda items: (-items[0], items[1]), upper_fill))
-                hole = list(map(lambda items: (-items[0], items[1]), hole))
+                upper_fill = [(-items[0], items[1]) for items in upper_fill]
+                hole = [(-items[0], items[1]) for items in hole]
                 ax_line = (
                     [-width / 2 - 1.5, width / 2 + 1.5 + self.shaft_connection.width],
                     [0, 0],
@@ -438,16 +433,16 @@ class Gear(Part):
         else:
             hole = [(-width / 2, 0), (-width / 2, 0), (width / 2, 0), (width / 2, 0)]
             ax_line = ([-width / 2 - 1.5, width / 2 + 1.5], [0, 0])
-        ax_line = (list(map(lambda value: x + value, ax_line[0])), list(map(lambda value: y + value, ax_line[1])))
-        bottom_fill = list(map(lambda items: (items[0], -items[1]), upper_fill))
-        bottom_teeth = list(map(lambda items: (items[0], -items[1]), upper_teeth))
-        ax.add_patch(Polygon(list(map(lambda data: (data[0] + x, data[1] + y), upper_teeth)), alpha=1, fill=False))
-        ax.add_patch(Polygon(list(map(lambda data: (data[0] + x, data[1] + y), bottom_teeth)), alpha=1, fill=False))
+        ax_line = ([x + value for value in ax_line[0]], [y + value for value in ax_line[1]])
+        bottom_fill = [(items[0], -items[1]) for items in upper_fill]
+        bottom_teeth = [(items[0], -items[1]) for items in upper_teeth]
+        ax.add_patch(Polygon([(data[0] + x, data[1] + y) for data in upper_teeth], alpha=1, fill=False))
+        ax.add_patch(Polygon([(data[0] + x, data[1] + y) for data in bottom_teeth], alpha=1, fill=False))
         ax.add_patch(
-            Polygon(list(map(lambda data: (data[0] + x, data[1] + y), upper_fill)), alpha=1, fill=False, hatch='\\\\'),
+            Polygon([(data[0] + x, data[1] + y) for data in upper_fill], alpha=1, fill=False, hatch='\\\\'),
         )
         ax.add_patch(
-            Polygon(list(map(lambda data: (data[0] + x, data[1] + y), bottom_fill)), alpha=1, fill=False, hatch='\\\\'),
+            Polygon([(data[0] + x, data[1] + y) for data in bottom_fill], alpha=1, fill=False, hatch='\\\\'),
         )
         ax.plot([x + -EDGES, x + EDGES], [y + diameter / 2, y + diameter / 2], '-.', color='orange', linewidth=1)
         ax.plot([x + -EDGES, x + EDGES], [y + -diameter / 2, y + -diameter / 2], '-.', color='orange', linewidth=1)

@@ -26,7 +26,7 @@ def get_tensor(
 Matrix = TypeVar('Matrix', bound=NDArray[np.floating[Any]])
 
 
-def ensure_zeros(matrix: Matrix) -> Matrix:
+def ensure_zeros[Matrix: NDArray[np.floating[Any]]](matrix: Matrix) -> Matrix:
     """Удалить все минимальные значения из матрицы, оставив только нули."""
     matrix[abs(matrix) < 1e-7] = 0
     return matrix

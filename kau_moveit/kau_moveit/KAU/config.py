@@ -1,6 +1,6 @@
 """Настроечные параметры системы."""
 
-from typing import Iterator
+from collections.abc import Iterator
 
 from kau_moveit.pymath.urdf.materials import Material
 

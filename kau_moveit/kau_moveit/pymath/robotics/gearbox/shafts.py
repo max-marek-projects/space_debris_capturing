@@ -1,7 +1,7 @@
 """Моделирование осей (валов) редуктора."""
 
 from math import ceil, cos, isclose, pi, sin
-from typing import TYPE_CHECKING, Optional, Type
+from typing import TYPE_CHECKING
 
 from matplotlib import pyplot as plt
 from matplotlib.patches import Polygon
@@ -23,8 +23,8 @@ class Shaft(Part):
     def __init__(
         self,
         length: float,
-        material: Type[Material] = Steel45,
-        diameter: Optional[float] = None,
+        material: type[Material] = Steel45,
+        diameter: float | None = None,
         max_torque: float = 0,
         max_speed: float = 0,
         max_linear_speed: float = 0,
@@ -33,7 +33,7 @@ class Shaft(Part):
     ) -> None:
         """Инициализировать модель оси (вала) редуктора."""
         self.length = length
-        self.gears_connections: list['GearShaftConnection'] = []
+        self.gears_connections: list[GearShaftConnection] = []
         self.material = material
         self._diameter = diameter
         if not supports:
@@ -250,7 +250,7 @@ class Shaft(Part):
         """Диаметр из условия крутильной жёсткости."""
         _, _, _, x_bending_torques, y_bending_torques = self.forces_and_torques
         max_bending_torque = 0
-        for (_, x_bending_torque), (_, y_bending_torque) in zip(x_bending_torques, y_bending_torques):
+        for (_, x_bending_torque), (_, y_bending_torque) in zip(x_bending_torques, y_bending_torques, strict=False):
             bending_torque = (x_bending_torque**2 + y_bending_torque**2) ** (1 / 2)
             if bending_torque > max_bending_torque:
                 max_bending_torque = bending_torque
@@ -330,9 +330,9 @@ class Shaft(Part):
                 (
                     position,
                     sum(
-                        map(
-                            lambda data: data[1] * (position - data[0]) / 1000,
-                            filter(lambda data: data[0] <= position, x_forces),
+                        (
+                            data[1] * (position - data[0]) / 1000
+                            for data in filter(lambda data: data[0] <= position, x_forces)
                         ),
                     ),
                 ),
@@ -341,9 +341,9 @@ class Shaft(Part):
                 (
                     position,
                     sum(
-                        map(
-                            lambda data: data[1] * (position - data[0]) / 1000,
-                            filter(lambda data: data[0] <= position, y_forces),
+                        (
+                            data[1] * (position - data[0]) / 1000
+                            for data in filter(lambda data: data[0] <= position, y_forces)
                         ),
                     ),
                 ),
@@ -407,7 +407,7 @@ class Shaft(Part):
         x_forces, y_forces, z_forces, _, _ = self.forces_and_torques
         max_force = max(
             (x_force**2 + y_force**2 + z_force**2) * (1 / 2)
-            for (_, x_force), (_, y_force), (_, z_force) in zip(x_forces, y_forces, z_forces)
+            for (_, x_force), (_, y_force), (_, z_force) in zip(x_forces, y_forces, z_forces, strict=False)
         )
         return (max_force - friction_force) / max_force
 
@@ -439,8 +439,8 @@ class Carrier(Shaft):
     def __init__(
         self,
         length: float,
-        material: Type[Material] = Steel45,
-        diameter: Optional[float] = None,
+        material: type[Material] = Steel45,
+        diameter: float | None = None,
         max_torque: float = 0,
         max_speed: float = 0,
         max_linear_speed: float = 0,

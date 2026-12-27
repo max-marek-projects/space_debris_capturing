@@ -1,28 +1,25 @@
 """Моделирование твёрдых тел."""
 
+from collections.abc import Sequence
 from copy import deepcopy
 from dataclasses import dataclass, field
 from functools import reduce
 from math import cos, pi, sin
 from operator import add
-from typing import Any, Sequence, final
+from typing import Any, Self, final
 from warnings import warn
 
 import numpy as np
 from numpy.typing import NDArray
-from typing_extensions import Self
 
 from .config import SECTORS_AMOUNT
 from .math import get_tensor
 from .math.matrices import R
 from .math.utils import ensure_zeros
-from .urdf import Box, Collision
+from .urdf import Box, Collision, Geometry, Inertial, Material, Origin, Visual
 from .urdf import Cylinder as URDFCylinder
-from .urdf import Geometry, Inertial
 from .urdf import Link as URDFLink
-from .urdf import Material, Origin
 from .urdf import Sphere as URDFSphere
-from .urdf import Visual
 
 
 @dataclass
@@ -67,7 +64,7 @@ class Body:
         Returns:
             Численный объём тела.
         """
-        warn('Получение объёма у абстрактного тела не реализовано', NotImplemented)
+        warn('Получение объёма у абстрактного тела не реализовано', NotImplemented, stacklevel=2)
         return 0
 
     def _update_inertia(self) -> None:
@@ -124,11 +121,10 @@ class Body:
     @property
     def position(self) -> NDArray[np.float64]:
         """Положение центра масс тела."""
-        if self.visual:
-            if len(self.visual) == 1 and self.visual[0].origin:
-                return np.array(
-                    [[self.visual[0].origin.x, self.visual[0].origin.y, self.visual[0].origin.z]],
-                ).transpose()
+        if self.visual and len(self.visual) == 1 and self.visual[0].origin:
+            return np.array(
+                [[self.visual[0].origin.x, self.visual[0].origin.y, self.visual[0].origin.z]],
+            ).transpose()
         return np.array([[0, 0, 0]]).transpose()
 
     @position.setter

@@ -1,14 +1,17 @@
 """Моделирование звеньев манипулятора."""
 
-from typing import Sequence
+from collections.abc import Sequence
+from typing import TYPE_CHECKING
 
 import numpy as np
-from numpy.typing import NDArray
 
 from ...bodies import Body, ComplexBody
 from ...math.matrices import R
 from ...urdf import Link as URDFLink
 from ...urdf import Origin
+
+if TYPE_CHECKING:
+    from numpy.typing import NDArray
 
 
 class Link(ComplexBody):

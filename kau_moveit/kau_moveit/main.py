@@ -1,5 +1,6 @@
 """Исполняемый файл."""
 
+import pathlib
 import sys
 
 import matplotlib.pyplot as plt
@@ -10,7 +11,6 @@ from kau_moveit.pymath import logging_config
 from kau_moveit.pymath.logging import Levels, get_logger
 
 if __name__ == '__main__':
-
     STEPS_AMOUNT = 100
     USE_CACHED = True
     PLOT = False
@@ -48,11 +48,11 @@ if __name__ == '__main__':
         plot_values=[PLOT, PLOT, PLOT, PLOT, PLOT],
         refresh_values=[False, False, False, False, False],
     )
-    with open('./robot.urdf', 'wb') as file:
+    with pathlib.Path('./robot.urdf').open('wb') as file:
         system.urdf.get_tree().write(file)
-    with open('./stage.sdf', 'wb') as file:
+    with pathlib.Path('./stage.sdf').open('wb') as file:
         system.stage.urdf.get_tree(sdf=True).write(file)
-    with open('./robot_control.urdf', 'wb') as file:
+    with pathlib.Path('./robot_control.urdf').open('wb') as file:
         system.manipulator.urdf.get_urdf_control(
             'kau_ros2_control',
             interfaces={

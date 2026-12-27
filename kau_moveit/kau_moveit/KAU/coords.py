@@ -1,6 +1,6 @@
 """Расчёт координат приводов."""
 
-from typing import Callable
+from collections.abc import Callable
 
 from kau_moveit.pymath.exceptions import WrongArgumentValueError
 from kau_moveit.pymath.math import Polinomial

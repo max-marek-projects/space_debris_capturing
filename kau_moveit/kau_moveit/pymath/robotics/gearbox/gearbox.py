@@ -1,7 +1,7 @@
 """Моделирование редуктора."""
 
+from collections.abc import Sequence
 from math import pi
-from typing import Sequence
 
 from ...materials.steels import Steel40X
 from ...math import Backlash, Integrator
@@ -179,7 +179,7 @@ class GearBox(ResponseModel):
         )
         bearings_efficiency = (
             planetary.Gears.a.shaft_connection.shaft.efficiency
-            * planetary.Gears.g[0].shaft_connection.shaft.efficiency**planetary.satellites_amount
+            * planetary.Gears.g[0].shaft_connection.shaft.efficiency ** planetary.satellites_amount
             * output_gears[0].shaft_connection.shaft.efficiency ** len(central_gear.contacts)
         )
         self.logger.info(

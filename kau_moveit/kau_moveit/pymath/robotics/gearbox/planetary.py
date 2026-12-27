@@ -1,7 +1,6 @@
 """Моделирование планетарных передач."""
 
 from math import asin, floor, pi
-from typing import Type
 
 from ...materials import Material
 from ...materials.steels import Steel30XH2MFA, Steel40X
@@ -32,8 +31,8 @@ class Planetary:
             max_torque: float,
             max_speed: float,
             min_teeth_amount: int = 17,
-            sun_material: Type[Material] = Steel30XH2MFA,
-            epycicle_material: Type[Material] = Steel40X,
+            sun_material: type[Material] = Steel30XH2MFA,
+            epycicle_material: type[Material] = Steel40X,
             precision: int = 8,
             inverse: bool = False,
         ) -> None:
@@ -102,7 +101,7 @@ class Planetary:
                 self.Gears.a / satellite
                 self.Gears.b / satellite
 
-            for i, (a_contact, b_contact) in enumerate(zip(self.Gears.a.contacts, self.Gears.b.contacts)):
+            for i, (a_contact, b_contact) in enumerate(zip(self.Gears.a.contacts, self.Gears.b.contacts, strict=False)):
                 a_contact.angle = i * 2 * pi / self.satellites_amount
                 b_contact.angle = pi - a_contact.angle
                 b_contact.free_rolling_on = True
