@@ -393,10 +393,19 @@ pip-selfcheck.json
 
 # End of https://www.toptal.com/developers/gitignore/api/python,venv,django,pycharm
 
-# Данные
+# Data
 .vscode
 /temp
 /venv
 /*venv*
 !scripts/
 !*.sh
+
+# Local research documents and simulation output
+*.docx
+*.doc
+*.pptx
+*.ppt
+/Logs/
+/data/
+/generated/

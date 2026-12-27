@@ -1,5 +1,5 @@
 <robot xmlns:xacro="http://wiki.ros.org/xacro">
-  <xacro:macro name="kau_ros2_control">
+  <xacro:macro name="drs_ros2_control">
     <ros2_control name="RobotSystem" type="system">
       <hardware>
         <plugin>gz_ros2_control/GazeboSimSystem</plugin>

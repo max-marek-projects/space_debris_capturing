@@ -1,0 +1,40 @@
+name: Project checks
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  python:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --locked --group dev --python 3.12
+      - run: make check
+      - run: make demo
+
+  ros:
+    runs-on: ubuntu-24.04
+    container: ros:jazzy-ros-base
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install simulation dependencies
+        run: |
+          apt-get update
+          apt-get install -y build-essential python3-colcon-common-extensions \
+            ros-jazzy-ros-gz ros-jazzy-gz-ros2-control ros-jazzy-ros2-control \
+            ros-jazzy-ros2-controllers ros-jazzy-xacro ros-jazzy-joint-state-publisher-gui \
+            ros-jazzy-rviz2 ros-jazzy-ament-lint-auto ros-jazzy-ament-lint-common
+      - name: Build, inspect launch files and expand robot descriptions
+        run: |
+          export ROS_WS="$(mktemp -d)"
+          make launch-args
+          source "$ROS_WS/install/setup.bash"
+          ros2 launch drs_gazebo drs_gazebo.launch.py --show-args
+          xacro "$(ros2 pkg prefix --share drs_moveit)/urdf/drs.urdf.xacro" > "$ROS_WS/robot.urdf"
+          xacro "$(ros2 pkg prefix --share drs_gazebo)/urdf/drs_gazebo.urdf.xacro" > "$ROS_WS/standalone.urdf"
