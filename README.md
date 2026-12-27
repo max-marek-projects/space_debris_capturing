@@ -89,7 +89,9 @@ Each launch target builds the four DRS packages with `colcon build --symlink-ins
 | --- | --- |
 | `make help` | Show targets and the selected workspace |
 | `make demo` | Compute trajectories and loads without ROS |
-| `make check` | Run all Python checks and tests |
+| `make style` | Check formatting and Ruff rules without ROS |
+| `make typecheck` | Run mypy and ty against installed ROS 2 packages |
+| `make check` | Run all Python checks and tests with ROS 2 |
 | `make test` | Run pytest |
 | `make lint` | Check formatting, lint rules and types without editing files |
 | `make format` | Format Python files |
@@ -106,9 +108,11 @@ The integrated launch uses `drs_moveit/launch/drs_manipulator_gazebo.launch.py`.
 
 ## Python checks
 
-Run `make check` after installing the development dependencies. The [tests](tests/test_model.py) cover rotation matrices, interpolation, mass, transfer function composition, inertia, URDF references, trajectory caching and motor selection. They also compare the position Jacobian against central differences.
+Run `make style test` with the Python development dependencies alone. For `make check`, install the ROS 2 dependencies described above as well. The [tests](tests/test_model.py) cover rotation matrices, interpolation, mass, transfer function composition, inertia, URDF references, trajectory caching and motor selection. They also compare the position Jacobian against central differences.
 
-The [type stubs](typings/) describe the subset of external interfaces used here. They allow static checks without a ROS installation. The simulator still requires the actual ROS packages. [GitHub Actions](.github/workflows/checks.yml) runs the Python checks and a separate ROS build with launch and Xacro checks.
+The project uses published stubs for pandas, SciPy and setuptools. Both type checkers use the annotations shipped with ROS 2 Jazzy for `rclpy` and `launch_ros`. For packages without a typing marker, mypy uses [local stubs](typings/) covering the APIs used here from `launch`, `geometry_msgs`, `sensor_msgs`, `std_msgs`, `tf2_ros`, `sympy` and `mpl_toolkits`.
+
+`make typecheck` sources `/opt/ros/jazzy/setup.bash` automatically. When running mypy or ty directly, source this file first. [GitHub Actions](.github/workflows/checks.yml) runs the type checks in the ROS job and keeps the numerical tests independent of ROS.
 
 ## ROS 2 packages
 

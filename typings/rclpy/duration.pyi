@@ -1,3 +1,0 @@
-class Duration:
-    nanoseconds: int
-    def __init__(self, *, seconds: float) -> None: ...

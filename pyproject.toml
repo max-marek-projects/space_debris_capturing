@@ -4,7 +4,9 @@ version = "0.1.0"
 description = "Space debris capture simulation and manipulator control"
 readme = "README.md"
 license = "MIT"
-authors = [{ name = "Maksim Ermoshin", email = "maksim.ermoshin2000@gmail.com" }]
+authors = [
+    { name = "Maksim Ermoshin", email = "maksim.ermoshin2000@gmail.com" },
+]
 requires-python = ">=3.12"
 dependencies = [
     "jinja2>=3.1.6",
@@ -117,7 +119,7 @@ explicit_package_bases = true
 mypy_path = ["typings", "drs_moveit"]
 
 [tool.ty.environment]
-extra-paths = ["typings", "drs_moveit"]
+extra-paths = ["drs_moveit"]
 
 [tool.pytest.ini_options]
 pythonpath = ["drs_moveit"]

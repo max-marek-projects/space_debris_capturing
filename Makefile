@@ -12,7 +12,7 @@ LAUNCH_ARGS ?=
 
 PYTHON ?= $(ROOT)/.venv/bin/python
 
-.PHONY: help demo lint format test check lint-fix build run gazebo launch-args
+.PHONY: help demo lint style typecheck format test check lint-fix build run gazebo launch-args
 
 help:
 	@echo "make build        Build the four DRS packages in $(ROS_WS)"
@@ -20,6 +20,8 @@ help:
 	@echo "make gazebo       Build and launch the standalone Gazebo simulation"
 	@echo "make launch-args  List integrated launch arguments"
 	@echo "make demo         Run the numerical model without ROS or motor catalogs"
+	@echo "make style        Check formatting and Ruff rules without ROS"
+	@echo "make typecheck    Check types using the installed ROS packages"
 	@echo "make check        Run lint, type checks and tests"
 	@echo "make test         Run the numerical tests"
 	@echo "make format       Format Python code"
@@ -33,11 +35,16 @@ demo:
 format:
 	"$(PYTHON)" -m ruff format $(WORKDIR)
 
-lint:
+lint: style typecheck
+
+style:
 	"$(PYTHON)" -m ruff format --check $(WORKDIR)
 	"$(PYTHON)" -m ruff check $(WORKDIR)
-	"$(PYTHON)" -m mypy $(WORKDIR)
-	"$(PYTHON)" -m ty check $(WORKDIR)
+
+typecheck:
+	@source "$(ROS_SETUP)" && \
+		"$(PYTHON)" -m mypy $(WORKDIR) && \
+		"$(PYTHON)" -m ty check $(WORKDIR)
 
 lint-fix: format
 	"$(PYTHON)" -m ruff check --fix --no-unsafe-fixes $(WORKDIR)
